@@ -1,3 +1,219 @@
+scalar DateTime
+
+enum GameType {
+  BOARD
+  VIDEO
+}
+
+enum SessionFormat {
+  ONLINE
+  OFFLINE
+}
+
+type User {
+  id: ID!
+  nickname: String!
+  "Видима лише власнику профілю"
+  email: String
+  city: String
+  languages: [String!]!
+  createdAt: DateTime!
+  preferences: [Preference!]!
+  organizedSessions: [GameSession!]!
+  joinedSessions: [GameSession!]!
+  reviews: [Review!]!
+}
+
+type Genre {
+  id: ID!
+  name: String!
+}
+
+type Game {
+  id: ID!
+  title: String!
+  type: GameType!
+  genres: [Genre!]!
+  minPlayers: Int!
+  maxPlayers: Int!
+  platform: String
+  complexity: Float
+  "Середня оцінка з відгуків, null якщо відгуків ще немає"
+  averageRating: Float
+  reviews: [Review!]!
+}
+
+type Preference {
+  id: ID!
+  user: User!
+  game: Game!
+  interestLevel: Int!
+}
+
+type GameSession {
+  id: ID!
+  title: String!
+  game: Game!
+  organizer: User!
+  format: SessionFormat!
+  city: String
+  startsAt: DateTime!
+  maxPlayers: Int!
+  participants: [User!]!
+  participantsCount: Int!
+  spotsLeft: Int!
+  "Чи приєднався поточний користувач"
+  joined: Boolean!
+}
+
+type Review {
+  id: ID!
+  author: User!
+  game: Game!
+  session: GameSession
+  rating: Int!
+  text: String
+  createdAt: DateTime!
+}
+
+type SimilarPlayer {
+  user: User!
+  "Косинусна схожість векторів уподобань, від 0 до 1"
+  score: Float!
+  sharedGames: [Game!]!
+}
+
+type RecommendedSession {
+  session: GameSession!
+  "Рівень збігу з уподобаннями поточного користувача"
+  score: Float!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type GameEdge {
+  cursor: String!
+  node: Game!
+}
+
+type GameConnection {
+  edges: [GameEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type GameSessionEdge {
+  cursor: String!
+  node: GameSession!
+}
+
+type GameSessionConnection {
+  edges: [GameSessionEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type AuthPayload {
+  accessToken: String!
+  refreshToken: String!
+  user: User!
+}
+
+input RegisterInput {
+  nickname: String!
+  email: String!
+  password: String!
+  city: String
+  languages: [String!]
+}
+
+input UpdateProfileInput {
+  nickname: String
+  city: String
+  languages: [String!]
+}
+
+input GameFilter {
+  type: GameType
+  genreId: ID
+  search: String
+  players: Int
+}
+
+input SessionFilter {
+  format: SessionFormat
+  gameId: ID
+  city: String
+  upcomingOnly: Boolean = true
+}
+
+input CreateGameInput {
+  title: String!
+  type: GameType!
+  genreIds: [ID!]
+  minPlayers: Int!
+  maxPlayers: Int!
+  platform: String
+  complexity: Float
+}
+
+input CreateSessionInput {
+  title: String!
+  gameId: ID!
+  format: SessionFormat!
+  city: String
+  startsAt: DateTime!
+  maxPlayers: Int!
+}
+
+input UpdateSessionInput {
+  title: String
+  format: SessionFormat
+  city: String
+  startsAt: DateTime
+  maxPlayers: Int
+}
+
+input AddReviewInput {
+  gameId: ID!
+  sessionId: ID
+  rating: Int!
+  text: String
+}
+
 type Query {
   health: String!
+  me: User
+  user(id: ID!): User
+  genres: [Genre!]!
+  games(filter: GameFilter, first: Int = 20, after: String): GameConnection!
+  game(id: ID!): Game
+  sessions(filter: SessionFilter, first: Int = 20, after: String): GameSessionConnection!
+  session(id: ID!): GameSession
+  "Гравці з найсхожішими уподобаннями до поточного користувача"
+  similarPlayers(limit: Int = 5): [SimilarPlayer!]!
+  "Майбутні сесії, що найкраще відповідають уподобанням поточного користувача"
+  recommendedSessions(limit: Int = 5): [RecommendedSession!]!
+}
+
+type Mutation {
+  register(input: RegisterInput!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  refreshToken(refreshToken: String!): AuthPayload!
+  logout(refreshToken: String!): Boolean!
+  logoutAll: Boolean!
+  updateProfile(input: UpdateProfileInput!): User!
+  createGenre(name: String!): Genre!
+  createGame(input: CreateGameInput!): Game!
+  setPreference(gameId: ID!, interestLevel: Int!): Preference!
+  removePreference(gameId: ID!): Boolean!
+  createSession(input: CreateSessionInput!): GameSession!
+  updateSession(id: ID!, input: UpdateSessionInput!): GameSession!
+  cancelSession(id: ID!): Boolean!
+  joinSession(id: ID!): GameSession!
+  leaveSession(id: ID!): GameSession!
+  addReview(input: AddReviewInput!): Review!
 }
