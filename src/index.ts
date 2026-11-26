@@ -1,15 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { ApolloServer } from '@apollo/server';
 import { startStandaloneServer } from '@apollo/server/standalone';
 import mongoose from 'mongoose';
-
-const typeDefs = readFileSync(new URL('./schema.graphql', import.meta.url), 'utf8');
-
-const resolvers = {
-  Query: {
-    health: () => 'ok',
-  },
-};
+import { createContext } from './context.js';
+import { createServer } from './server.js';
 
 const port = Number(process.env.PORT ?? 4000);
 const mongoUri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/game_player_finder';
@@ -17,6 +9,8 @@ const mongoUri = process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/game_play
 await mongoose.connect(mongoUri);
 console.log('MongoDB підключено');
 
-const server = new ApolloServer({ typeDefs, resolvers });
-const { url } = await startStandaloneServer(server, { listen: { port } });
+const { url } = await startStandaloneServer(createServer(), {
+  listen: { port },
+  context: ({ req }) => createContext(req.headers.authorization),
+});
 console.log(`GraphQL API: ${url}`);
