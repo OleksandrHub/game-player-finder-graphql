@@ -67,6 +67,10 @@
     "offline": "Offline",
     "online": "Online",
     "langUk": "Ukrainian",
-    "langEn": "English"
+    "langEn": "English",
+    "api": "API connection",
+    "apiLoading": "Checking…",
+    "apiError": "The backend is unreachable. Start it with pnpm dev in the repository root.",
+    "apiOk": "The backend responded: {{value}}"
   }
 }

@@ -247,6 +247,12 @@
   gap: 24px;
 }
 
+.kit > .card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .kit-grid > .card {
   flex: 1 1 340px;
   display: flex;

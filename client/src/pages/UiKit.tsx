@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ApiStatus } from '@/components/ApiStatus';
 import { Page } from '@/components/Page';
 import {
   Button,
@@ -60,6 +61,10 @@ export function UiKit() {
               />
             ))}
           </div>
+        </Card>
+        <Card>
+          <h2>{t('kit.api')}</h2>
+          <ApiStatus />
         </Card>
         <div className="kit-grid">
           <Card>
