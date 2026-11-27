@@ -1,0 +1,210 @@
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Navigate, useLocation } from 'react-router';
+import { parseApiError } from '@/api/errors';
+import { routes } from '@/app/routes';
+import { useAuth } from '@/auth/AuthProvider';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Button, Card, Segmented, TextField } from '@/components/ui';
+
+type Tab = 'login' | 'register';
+type Fields = { nickname: string; email: string; password: string; city: string };
+type Errors = Partial<Record<keyof Fields, string>>;
+
+const spokenLanguages = ['uk', 'en', 'pl'] as const;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emptyFields: Fields = { nickname: '', email: '', password: '', city: '' };
+
+export function LoginPage() {
+  const { t } = useTranslation();
+  const { status, login, register } = useAuth();
+  const location = useLocation();
+  const [tab, setTab] = useState<Tab>('login');
+  const [fields, setFields] = useState<Fields>(emptyFields);
+  const [languages, setLanguages] = useState<string[]>(['uk']);
+  const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [target, setTarget] = useState<string | null>(null);
+
+  const from = (location.state as { from?: string } | null)?.from ?? routes.home;
+
+  if (status === 'authenticated') {
+    return <Navigate to={target ?? from} replace />;
+  }
+
+  const update = (name: keyof Fields) => (event: { target: { value: string } }) => {
+    setFields((current) => ({ ...current, [name]: event.target.value }));
+    setErrors((current) => ({ ...current, [name]: undefined }));
+  };
+
+  const validate = (): Errors => {
+    const found: Errors = {};
+    if (!emailPattern.test(fields.email.trim())) {
+      found.email = t('auth.errors.email');
+    }
+    if (tab === 'login' && !fields.password) {
+      found.password = t('auth.errors.required');
+    }
+    if (tab === 'register') {
+      const nickname = fields.nickname.trim();
+      if (nickname.length < 2 || nickname.length > 30) {
+        found.nickname = t('auth.errors.nickname');
+      }
+      if (fields.password.length < 8) {
+        found.password = t('auth.errors.passwordShort');
+      }
+    }
+    return found;
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      if (tab === 'login') {
+        await login(fields.email.trim(), fields.password);
+      } else {
+        setTarget(routes.games);
+        await register({
+          nickname: fields.nickname.trim(),
+          email: fields.email.trim(),
+          password: fields.password,
+          city: fields.city.trim() || undefined,
+          languages,
+        });
+      }
+    } catch (caught) {
+      setTarget(null);
+      const error = parseApiError(caught);
+      if (error.code === 'UNAUTHENTICATED') {
+        setFormError(t('auth.errors.invalidCredentials'));
+      } else if (error.code === 'BAD_USER_INPUT' && error.message) {
+        setFormError(error.message);
+      } else if (error.code === 'NETWORK') {
+        setFormError(t('auth.errors.network'));
+      } else {
+        setFormError(t('auth.errors.generic'));
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleLanguage = (code: string) =>
+    setLanguages((current) =>
+      current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
+    );
+
+  const tabs: ReadonlyArray<{ value: Tab; label: string }> = [
+    { value: 'login', label: t('auth.login') },
+    { value: 'register', label: t('auth.register') },
+  ];
+
+  return (
+    <div className="auth-page">
+      <header className="auth-top">
+        <span className="brand">GamePlayerFinder</span>
+        <div className="header-tools">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </header>
+      <div className="auth-body">
+        <section className="auth-hero">
+          <h1>{t('auth.heroTitle')}</h1>
+          <p>{t('auth.heroText')}</p>
+          <ul>
+            <li>{t('auth.bullets.catalog')}</li>
+            <li>{t('auth.bullets.similar')}</li>
+            <li>{t('auth.bullets.sessions')}</li>
+          </ul>
+        </section>
+        <Card className="auth-card">
+          <Segmented
+            label={t('auth.tabs')}
+            options={tabs}
+            value={tab}
+            onChange={(value) => {
+              setTab(value);
+              setErrors({});
+              setFormError(null);
+            }}
+          />
+          <form className="auth-form" onSubmit={submit} noValidate>
+            {tab === 'register' ? (
+              <TextField
+                label={t('auth.nickname')}
+                hint={t('auth.nicknameHint')}
+                autoComplete="username"
+                value={fields.nickname}
+                onChange={update('nickname')}
+                error={errors.nickname}
+              />
+            ) : null}
+            <TextField
+              label={t('auth.email')}
+              type="email"
+              placeholder="name@example.com"
+              autoComplete="email"
+              value={fields.email}
+              onChange={update('email')}
+              error={errors.email}
+            />
+            <TextField
+              label={t('auth.password')}
+              type="password"
+              hint={tab === 'register' ? t('auth.passwordHint') : undefined}
+              autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+              value={fields.password}
+              onChange={update('password')}
+              error={errors.password}
+            />
+            {tab === 'register' ? (
+              <>
+                <TextField
+                  label={t('auth.city')}
+                  autoComplete="address-level2"
+                  value={fields.city}
+                  onChange={update('city')}
+                />
+                <fieldset className="auth-languages">
+                  <legend>{t('auth.languages')}</legend>
+                  {spokenLanguages.map((code) => (
+                    <label key={code} className="lang-option">
+                      <input
+                        type="checkbox"
+                        checked={languages.includes(code)}
+                        onChange={() => toggleLanguage(code)}
+                      />
+                      {t(`auth.lang.${code}`)}
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            ) : null}
+            {formError ? (
+              <p className="form-error" role="alert">
+                {formError}
+              </p>
+            ) : null}
+            <Button type="submit" disabled={submitting}>
+              {submitting
+                ? t('auth.submitting')
+                : tab === 'login'
+                  ? t('auth.submitLogin')
+                  : t('auth.submitRegister')}
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}

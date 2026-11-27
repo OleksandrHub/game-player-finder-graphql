@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { routes } from '@/app/routes';
+import { useAuth } from '@/auth/AuthProvider';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Layout() {
   const { t } = useTranslation();
+  const { user, logout } = useAuth();
 
   const primary = [
     { to: routes.home, label: t('nav.forMe') },
@@ -42,9 +44,15 @@ export function Layout() {
           <LanguageSwitch />
           <ThemeToggle />
         </div>
-        <NavLink to={routes.profile} className="profile-link">
-          {t('nav.profile')}
-        </NavLink>
+        <div className="header-user">
+          <NavLink to={routes.profile} className="profile-link" aria-label={t('nav.profile')}>
+            <span className="avatar">{user?.nickname.slice(0, 2).toUpperCase()}</span>
+            {user?.nickname}
+          </NavLink>
+          <button type="button" className="btn btn-ghost" onClick={() => void logout()}>
+            {t('nav.logout')}
+          </button>
+        </div>
       </header>
       <main className="content">
         <Outlet />

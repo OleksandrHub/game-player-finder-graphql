@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/api/client';
 import { App } from '@/app/App';
+import { AuthProvider } from '@/auth/AuthProvider';
 import '@/i18n';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import '@/styles/global.css';
@@ -11,11 +12,13 @@ import '@/styles/global.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ApolloProvider client={apolloClient}>
-      <ThemeProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </ThemeProvider>
+      </AuthProvider>
     </ApolloProvider>
   </StrictMode>,
 );

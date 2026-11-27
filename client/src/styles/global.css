@@ -2,6 +2,7 @@
 @import '@fontsource-variable/space-grotesk';
 @import './tokens.css';
 @import './components.css';
+@import './auth.css';
 
 * {
   box-sizing: border-box;
@@ -74,6 +75,7 @@ a {
 
 .nav a,
 .profile-link {
+  gap: 10px;
   display: flex;
   align-items: center;
   height: 44px;
