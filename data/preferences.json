@@ -1,0 +1,7 @@
+[
+  { "game": "Carcassonne", "interestLevel": 5 },
+  { "game": "Wingspan", "interestLevel": 4 },
+  { "game": "Azul", "interestLevel": 3 },
+  { "game": "Unknown Game", "interestLevel": 3 },
+  { "game": "Valorant", "interestLevel": 7 }
+]

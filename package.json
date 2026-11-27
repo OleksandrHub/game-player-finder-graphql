@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed": "tsx --env-file=.env src/seed/seed.ts",
+    "import": "tsx --env-file=.env src/etl/import.ts",
     "codegen": "graphql-codegen --config codegen.ts"
   },
   "dependencies": {

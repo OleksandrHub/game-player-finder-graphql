@@ -150,6 +150,40 @@ input SessionFilter {
   upcomingOnly: Boolean = true
 }
 
+enum ImportEntity {
+  GAMES
+  PREFERENCES
+}
+
+enum ImportFormat {
+  CSV
+  JSON
+}
+
+input ImportInput {
+  entity: ImportEntity!
+  format: ImportFormat!
+  content: String!
+  dryRun: Boolean = false
+}
+
+type ImportIssue {
+  row: Int!
+  field: String
+  message: String!
+}
+
+type ImportReport {
+  entity: ImportEntity!
+  dryRun: Boolean!
+  total: Int!
+  valid: Int!
+  created: Int!
+  updated: Int!
+  skipped: Int!
+  issues: [ImportIssue!]!
+}
+
 input CreateGameInput {
   title: String!
   type: GameType!
@@ -208,6 +242,8 @@ type Mutation {
   updateProfile(input: UpdateProfileInput!): User!
   createGenre(name: String!): Genre!
   createGame(input: CreateGameInput!): Game!
+  "Імпорт ігор або власних уподобань із CSV чи JSON; некоректні записи пропускаються та описуються у звіті"
+  importData(input: ImportInput!): ImportReport!
   setPreference(gameId: ID!, interestLevel: Int!): Preference!
   removePreference(gameId: ID!): Boolean!
   createSession(input: CreateSessionInput!): GameSession!
