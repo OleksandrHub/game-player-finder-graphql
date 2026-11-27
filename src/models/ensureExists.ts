@@ -1,4 +1,5 @@
 import type { Model, Types } from 'mongoose';
+import { RuleViolation } from './errors.js';
 
 export async function ensureExists(
   target: Model<any>,
@@ -7,6 +8,6 @@ export async function ensureExists(
 ): Promise<void> {
   const found = await target.exists({ _id: id });
   if (!found) {
-    throw new Error(`${label} з ідентифікатором ${id.toString()} не існує`);
+    throw new RuleViolation(`${label} з ідентифікатором ${id.toString()} не існує`);
   }
 }

@@ -2,6 +2,7 @@ import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 import { GameSessionModel } from './GameSession.js';
 import { UserModel } from './User.js';
 import { ensureExists } from './ensureExists.js';
+import { RuleViolation } from './errors.js';
 
 const participationSchema = new Schema({
   session: { type: Schema.Types.ObjectId, ref: 'GameSession', required: true },
@@ -19,11 +20,11 @@ participationSchema.pre('save', async function () {
   await ensureExists(UserModel, this.user, 'Користувач');
   const session = await GameSessionModel.findById(this.session).select('maxPlayers');
   if (!session) {
-    throw new Error(`Сесія з ідентифікатором ${this.session.toString()} не існує`);
+    throw new RuleViolation(`Сесія з ідентифікатором ${this.session.toString()} не існує`);
   }
   const taken = await ParticipationModel.countDocuments({ session: this.session });
   if (taken >= session.maxPlayers) {
-    throw new Error('Сесія заповнена');
+    throw new RuleViolation('Сесія заповнена');
   }
 });
 

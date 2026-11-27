@@ -1,6 +1,7 @@
 import { GraphQLError } from 'graphql';
 import { Error as MongooseError } from 'mongoose';
 import type { Context } from './context.js';
+import { RuleViolation } from './models/errors.js';
 import type { UserDoc } from './models/index.js';
 
 export function badInput(message: string, field?: string): GraphQLError {
@@ -34,6 +35,9 @@ export function checkId(id: string, field: string): string {
 }
 
 export function translateMongoError(error: unknown): unknown {
+  if (error instanceof RuleViolation) {
+    return badInput(error.message);
+  }
   if (error instanceof MongooseError.ValidationError) {
     const message = Object.values(error.errors)
       .map((item) => item.message)

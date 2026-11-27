@@ -1,0 +1,70 @@
+import {
+  badInput,
+  checkId,
+  forbidden,
+  notFound,
+  requireUser,
+  translateMongoError,
+} from '../errors.js';
+import type { Resolvers } from '../generated/graphql.js';
+import {
+  GameModel,
+  GameSessionModel,
+  ParticipationModel,
+  ReviewModel,
+  UserModel,
+} from '../models/index.js';
+
+export const reviewResolvers: Resolvers = {
+  Mutation: {
+    addReview: async (_parent, { input }, context) => {
+      const user = requireUser(context);
+      const game = await GameModel.findById(checkId(input.gameId, 'gameId'));
+      if (!game) {
+        throw notFound('Гру');
+      }
+      let sessionId;
+      if (input.sessionId) {
+        const session = await GameSessionModel.findById(checkId(input.sessionId, 'sessionId'));
+        if (!session) {
+          throw notFound('Сесію');
+        }
+        if (!session.game.equals(game._id)) {
+          throw badInput('Сесія відбувалась з іншої гри', 'sessionId');
+        }
+        if (session.startsAt.getTime() > Date.now()) {
+          throw badInput('Відгук можна залишити лише після початку сесії', 'sessionId');
+        }
+        if (!(await ParticipationModel.exists({ session: session._id, user: user._id }))) {
+          throw forbidden('Відгук до сесії може залишити лише її учасник');
+        }
+        sessionId = session._id;
+      }
+      const duplicate = await ReviewModel.exists({
+        author: user._id,
+        game: game._id,
+        session: sessionId ?? { $exists: false },
+      });
+      if (duplicate) {
+        throw badInput('Ви вже залишили відгук про цю гру');
+      }
+      try {
+        return await ReviewModel.create({
+          author: user._id,
+          game: game._id,
+          session: sessionId,
+          rating: input.rating,
+          text: input.text ?? undefined,
+        });
+      } catch (error) {
+        throw translateMongoError(error);
+      }
+    },
+  },
+  Review: {
+    id: (review) => review._id.toString(),
+    author: async (review) => (await UserModel.findById(review.author))!,
+    game: async (review) => (await GameModel.findById(review.game))!,
+    session: async (review) => (review.session ? GameSessionModel.findById(review.session) : null),
+  },
+};
