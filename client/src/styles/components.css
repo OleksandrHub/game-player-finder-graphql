@@ -272,3 +272,35 @@
   outline: 2px solid var(--text);
   outline-offset: 3px;
 }
+
+.seg-compact .seg-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--ghost);
+  border: 1px solid var(--ghost-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Page } from '@/components/Page';
 import {
   Button,
@@ -11,34 +12,48 @@ import {
 } from '@/components/ui';
 import { accentOptions, useTheme, type ThemeMode } from '@/theme/ThemeProvider';
 
-const modeOptions: ReadonlyArray<{ value: ThemeMode; label: string }> = [
-  { value: 'dark', label: 'Темна' },
-  { value: 'light', label: 'Світла' },
-  { value: 'system', label: 'Системна' },
-];
+type Format = 'offline' | 'online';
+type LanguageKey = 'langUk' | 'langEn';
 
 export function UiKit() {
+  const { t } = useTranslation();
   const { mode, setMode, accent, setAccent } = useTheme();
   const [interest, setInterest] = useState<number | null>(4);
-  const [format, setFormat] = useState<'offline' | 'online'>('offline');
-  const [languages, setLanguages] = useState(['українська', 'англійська']);
+  const [format, setFormat] = useState<Format>('offline');
+  const [languages, setLanguages] = useState<LanguageKey[]>(['langUk', 'langEn']);
+
+  const modeOptions: ReadonlyArray<{ value: ThemeMode; label: string }> = [
+    { value: 'dark', label: t('theme.dark') },
+    { value: 'light', label: t('theme.light') },
+    { value: 'system', label: t('theme.system') },
+  ];
+
+  const formatOptions: ReadonlyArray<{ value: Format; label: string }> = [
+    { value: 'offline', label: t('kit.offline') },
+    { value: 'online', label: t('kit.online') },
+  ];
 
   return (
-    <Page title="Набір компонентів">
+    <Page title={t('pages.uiKit')}>
       <div className="kit">
         <Card>
-          <h2>Тема й акцент</h2>
+          <h2>{t('kit.themeAccent')}</h2>
           <div className="kit-row">
-            <Segmented label="Тема" options={modeOptions} value={mode} onChange={setMode} />
+            <Segmented
+              label={t('theme.label')}
+              options={modeOptions}
+              value={mode}
+              onChange={setMode}
+            />
           </div>
-          <div className="kit-row" role="radiogroup" aria-label="Акцент">
+          <div className="kit-row" role="radiogroup" aria-label={t('accent.label')}>
             {accentOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 role="radio"
                 aria-checked={accent === option.value}
-                aria-label={option.value}
+                aria-label={t(`accent.${option.value}`)}
                 className="swatch"
                 style={{ background: `linear-gradient(135deg, ${option.from}, ${option.to})` }}
                 onClick={() => setAccent(option.value)}
@@ -48,50 +63,48 @@ export function UiKit() {
         </Card>
         <div className="kit-grid">
           <Card>
-            <h2>Кнопки</h2>
+            <h2>{t('kit.buttons')}</h2>
             <div className="kit-row">
-              <Button>Приєднатися</Button>
-              <Button variant="secondary">Другорядна</Button>
-              <Button variant="ghost">Прозора</Button>
-              <Button disabled>Недоступна</Button>
+              <Button>{t('kit.join')}</Button>
+              <Button variant="secondary">{t('kit.secondary')}</Button>
+              <Button variant="ghost">{t('kit.ghost')}</Button>
+              <Button disabled>{t('kit.disabled')}</Button>
             </div>
           </Card>
           <Card interactive>
-            <h2>Картка з підсвіткою</h2>
-            <p>Наведіть курсор, межа картки засвітиться кольором акценту.</p>
+            <h2>{t('kit.hoverCard')}</h2>
+            <p>{t('kit.hoverText')}</p>
           </Card>
           <Card>
-            <h2>Поля</h2>
-            <TextField label="Місто" defaultValue="Тернопіль" hint="Підставлено з профілю" />
+            <h2>{t('kit.fields')}</h2>
             <TextField
-              label="Початок"
+              label={t('kit.city')}
+              defaultValue={t('kit.cityValue')}
+              hint={t('kit.cityHint')}
+            />
+            <TextField
+              label={t('kit.start')}
               defaultValue="01.11.2026"
-              error="Дата має бути в майбутньому"
+              error={t('kit.startError')}
             />
           </Card>
           <Card>
-            <h2>Інтерес, прогрес, вибір</h2>
-            <InterestScale label="Інтерес до гри" value={interest} onChange={setInterest} />
-            <InterestScale label="Інтерес до гри (компактно)" value={2} size="sm" />
+            <h2>{t('kit.interestBlock')}</h2>
+            <InterestScale label={t('kit.interest')} value={interest} onChange={setInterest} />
+            <InterestScale label={t('kit.interestCompact')} value={2} size="sm" />
             <div className="kit-row">
-              <ProgressBar label="Прогрес" value={60} />
+              <ProgressBar label={t('kit.progress')} value={60} />
             </div>
             <Segmented
-              label="Формат"
+              label={t('kit.format')}
               value={format}
               onChange={setFormat}
-              options={[
-                { value: 'offline', label: 'Офлайн' },
-                { value: 'online', label: 'Онлайн' },
-              ]}
+              options={formatOptions}
             />
             <div className="kit-row">
-              {languages.map((language) => (
-                <Chip
-                  key={language}
-                  onRemove={() => setLanguages(languages.filter((l) => l !== language))}
-                >
-                  {language}
+              {languages.map((key) => (
+                <Chip key={key} onRemove={() => setLanguages(languages.filter((k) => k !== key))}>
+                  {t(`kit.${key}`)}
                 </Chip>
               ))}
             </div>

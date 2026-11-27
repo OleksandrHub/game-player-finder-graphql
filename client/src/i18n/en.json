@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "forMe": "For me",
+    "games": "Games",
+    "sessions": "Sessions",
+    "analytics": "Analytics",
+    "import": "Import",
+    "profile": "Profile",
+    "primary": "Main navigation",
+    "secondary": "Secondary navigation"
+  },
+  "pages": {
+    "login": "Sign in and register",
+    "home": "For me",
+    "games": "Game catalogue",
+    "sessions": "Sessions",
+    "sessionNew": "Create a session",
+    "session": "Session",
+    "player": "Player profile",
+    "analytics": "Analytics",
+    "import": "Data import",
+    "profile": "Profile",
+    "uiKit": "Component kit"
+  },
+  "theme": {
+    "label": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System",
+    "toggle": "Switch theme"
+  },
+  "accent": {
+    "label": "Accent colour",
+    "cyan": "Blue",
+    "violet": "Violet",
+    "emerald": "Emerald",
+    "amber": "Amber"
+  },
+  "language": {
+    "label": "Language",
+    "uk": "Українська",
+    "en": "English"
+  },
+  "common": {
+    "remove": "Remove"
+  },
+  "kit": {
+    "themeAccent": "Theme and accent",
+    "buttons": "Buttons",
+    "join": "Join",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "disabled": "Disabled",
+    "hoverCard": "Card with a glow",
+    "hoverText": "Hover over the card and its border lights up in the accent colour.",
+    "fields": "Fields",
+    "city": "City",
+    "cityValue": "Ternopil",
+    "cityHint": "Filled in from your profile",
+    "start": "Start",
+    "startError": "The date must be in the future",
+    "interestBlock": "Interest, progress, choice",
+    "interest": "Interest in the game",
+    "interestCompact": "Interest in the game (compact)",
+    "progress": "Progress",
+    "format": "Format",
+    "offline": "Offline",
+    "online": "Online",
+    "langUk": "Ukrainian",
+    "langEn": "English"
+  }
+}

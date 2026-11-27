@@ -1,40 +1,49 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { routes } from '@/app/routes';
-
-const primary = [
-  { to: routes.home, label: 'Для мене' },
-  { to: routes.games, label: 'Ігри' },
-  { to: routes.sessions, label: 'Сесії' },
-];
-
-const secondary = [
-  { to: routes.analytics, label: 'Аналітика' },
-  { to: routes.import, label: 'Імпорт' },
-];
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Layout() {
+  const { t } = useTranslation();
+
+  const primary = [
+    { to: routes.home, label: t('nav.forMe') },
+    { to: routes.games, label: t('nav.games') },
+    { to: routes.sessions, label: t('nav.sessions') },
+  ];
+
+  const secondary = [
+    { to: routes.analytics, label: t('nav.analytics') },
+    { to: routes.import, label: t('nav.import') },
+  ];
+
   return (
     <div className="shell">
       <header className="topbar">
         <NavLink to={routes.home} className="brand">
           GamePlayerFinder
         </NavLink>
-        <nav className="nav nav-primary">
+        <nav className="nav nav-primary" aria-label={t('nav.primary')}>
           {primary.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === routes.home}>
               {item.label}
             </NavLink>
           ))}
         </nav>
-        <nav className="nav nav-secondary">
+        <nav className="nav nav-secondary" aria-label={t('nav.secondary')}>
           {secondary.map((item) => (
             <NavLink key={item.to} to={item.to}>
               {item.label}
             </NavLink>
           ))}
         </nav>
+        <div className="header-tools">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
         <NavLink to={routes.profile} className="profile-link">
-          Профіль
+          {t('nav.profile')}
         </NavLink>
       </header>
       <main className="content">
