@@ -11,6 +11,6 @@ it('заповнює всі сім колекцій узгоджено і пов
   const second = await seedDatabase();
   expect(second).toEqual(first);
   expect(first.genres).toBeGreaterThan(0);
-  expect(first.participations).toBe(16);
-  expect(await ParticipationModel.countDocuments()).toBe(16);
+  expect(first.participations).toBe(25);
+  expect(await ParticipationModel.countDocuments()).toBe(25);
 });

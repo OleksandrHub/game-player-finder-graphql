@@ -266,10 +266,11 @@ describe('сесії та участь', () => {
       sessions(filter: $f, first: $first, after: $after) { totalCount pageInfo { hasNextPage endCursor } edges { node { title startsAt } } }
     }`;
     const online = await execute(server, query, { f: { format: 'ONLINE' } });
-    expect(online.data!.sessions.totalCount).toBe(2);
+    expect(online.data!.sessions.totalCount).toBe(4);
     const city = await execute(server, query, { f: { city: 'Київ' } });
     expect(city.data!.sessions.edges.map((e: any) => e.node.title)).toEqual([
       'Codenames для компанії',
+      'Ticket to Ride у Києві',
     ]);
     const first: any = await execute(server, query, { first: 2 });
     const second: any = await execute(server, query, {
