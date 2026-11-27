@@ -1,14 +1,7 @@
-:root {
-  color-scheme: dark;
-  --bg: #080c18;
-  --text: #eaf0ff;
-  --muted: #9aa6c4;
-  --line: rgba(255, 255, 255, 0.12);
-  --nav: rgba(8, 12, 24, 0.6);
-  --link: #7dd3fc;
-  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-head: 'Space Grotesk', Inter, system-ui, sans-serif;
-}
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import './tokens.css';
+@import './components.css';
 
 * {
   box-sizing: border-box;
@@ -20,9 +13,12 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background:
-    radial-gradient(900px 500px at 12% -8%, rgba(34, 211, 238, 0.14), transparent 60%),
-    radial-gradient(800px 520px at 100% 100%, rgba(99, 102, 241, 0.2), transparent 60%), var(--bg);
+    radial-gradient(900px 500px at 12% -8%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(800px 520px at 100% 100%, var(--bg-glow-2), transparent 60%), var(--bg);
   background-attachment: fixed;
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
 }
 
 h1,
@@ -34,6 +30,15 @@ h3 {
 
 a {
   color: var(--link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .topbar {
@@ -81,9 +86,20 @@ a {
 .nav a.active {
   color: var(--text);
   font-weight: 700;
-  border-bottom-color: #22d3ee;
+  border-bottom-color: var(--glow);
 }
 
 .content {
   padding: 32px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 30px;
 }

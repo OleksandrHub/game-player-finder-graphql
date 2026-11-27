@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 import { Layout } from '@/components/Layout';
 import { Page } from '@/components/Page';
 import { routes } from '@/app/routes';
+import { UiKit } from '@/pages/UiKit';
 
 export function App() {
   return (
@@ -17,6 +18,7 @@ export function App() {
         <Route path={routes.analytics} element={<Page title="Аналітика" />} />
         <Route path={routes.import} element={<Page title="Імпорт даних" />} />
         <Route path={routes.profile} element={<Page title="Профіль" />} />
+        <Route path={routes.uiKit} element={<UiKit />} />
       </Route>
     </Routes>
   );

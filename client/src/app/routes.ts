@@ -9,4 +9,5 @@ export const routes = {
   analytics: '/analytics',
   import: '/import',
   profile: '/profile',
+  uiKit: '/ui-kit',
 } as const;
