@@ -1,5 +1,6 @@
 import { GraphQLScalarType } from 'graphql';
 import type { Resolvers } from '../generated/graphql.js';
+import { analyticsResolvers } from './analytics.js';
 import { authResolvers } from './auth.js';
 import { catalogResolvers } from './catalog.js';
 import { importResolvers } from './importData.js';
@@ -35,4 +36,5 @@ export const resolvers: Resolvers = mergeResolvers([
   reviewResolvers,
   matchingResolvers,
   importResolvers,
+  analyticsResolvers,
 ]);

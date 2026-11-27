@@ -150,6 +150,33 @@ input SessionFilter {
   upcomingOnly: Boolean = true
 }
 
+type GamePopularity {
+  game: Game!
+  "Скільки користувачів позначили гру у вподобаннях"
+  fans: Int!
+  averageInterest: Float!
+}
+
+type GenrePopularity {
+  genre: Genre!
+  gamesCount: Int!
+  preferencesCount: Int!
+  averageInterest: Float!
+}
+
+type WeekdayActivity {
+  "День тижня за ISO: 1 – понеділок, 7 – неділя"
+  weekday: Int!
+  sessionsCount: Int!
+  averageParticipants: Float!
+}
+
+type RatedGame {
+  game: Game!
+  averageRating: Float!
+  reviewsCount: Int!
+}
+
 enum ImportEntity {
   GAMES
   PREFERENCES
@@ -231,6 +258,14 @@ type Query {
   similarPlayers(limit: Int = 5): [SimilarPlayer!]!
   "Майбутні сесії, що найкраще відповідають уподобанням поточного користувача"
   recommendedSessions(limit: Int = 5): [RecommendedSession!]!
+  "Ігри, які найчастіше потрапляють у вподобання"
+  popularGames(limit: Int = 10): [GamePopularity!]!
+  "Жанри за кількістю вподобань користувачів"
+  genrePopularity: [GenrePopularity!]!
+  "Кількість сесій і середня кількість учасників за днями тижня"
+  sessionsByWeekday: [WeekdayActivity!]!
+  "Ігри з найвищою середньою оцінкою відгуків"
+  topRatedGames(minReviews: Int = 1, limit: Int = 10): [RatedGame!]!
 }
 
 type Mutation {

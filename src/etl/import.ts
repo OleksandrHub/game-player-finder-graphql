@@ -18,7 +18,7 @@ const entity = entities[entityName ?? ''];
 
 if (!entity || !file) {
   console.error(
-    'Використання: pnpm import <games|preferences> <файл.csv|файл.json> [--user <нік>] [--dry-run]',
+    'Використання: pnpm import:data <games|preferences> <файл.csv|файл.json> [--user <нік>] [--dry-run]',
   );
   process.exit(1);
 }
