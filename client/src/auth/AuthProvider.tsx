@@ -8,6 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '@/components/ToastProvider';
 import { LoginDocument, LogoutDocument, RegisterDocument } from '@/api/auth';
 import { refreshSession, type AuthPayload, type SessionUser } from '@/auth/refresh';
 import { onSessionExpired, refreshStore } from '@/auth/session';
@@ -35,6 +37,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useApolloClient();
+  const { t } = useTranslation();
+  const toast = useToast();
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [user, setUser] = useState<SessionUser | null>(null);
 
@@ -73,8 +77,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         setStatus('anonymous');
         void client.clearStore();
+        toast.info(t('errors.sessionExpired'));
       }),
-    [client],
+    [client, toast, t],
   );
 
   const login = useCallback(

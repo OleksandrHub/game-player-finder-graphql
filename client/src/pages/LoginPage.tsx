@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
+import { describeError } from '@/api/describeError';
 import { parseApiError } from '@/api/errors';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
@@ -84,15 +85,11 @@ export function LoginPage() {
     } catch (caught) {
       setTarget(null);
       const error = parseApiError(caught);
-      if (error.code === 'UNAUTHENTICATED') {
-        setFormError(t('auth.errors.invalidCredentials'));
-      } else if (error.code === 'BAD_USER_INPUT' && error.message) {
-        setFormError(error.message);
-      } else if (error.code === 'NETWORK') {
-        setFormError(t('auth.errors.network'));
-      } else {
-        setFormError(t('auth.errors.generic'));
-      }
+      setFormError(
+        error.code === 'UNAUTHENTICATED'
+          ? t('auth.errors.invalidCredentials')
+          : describeError(t, caught),
+      );
     } finally {
       setSubmitting(false);
     }

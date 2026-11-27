@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -22,6 +23,7 @@ export function Layout() {
 
   return (
     <div className="shell">
+      <OfflineBanner />
       <header className="topbar">
         <NavLink to={routes.home} className="brand">
           GamePlayerFinder

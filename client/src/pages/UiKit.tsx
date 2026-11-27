@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiStatus } from '@/components/ApiStatus';
+import { useToast } from '@/components/ToastProvider';
 import { Page } from '@/components/Page';
 import {
   Button,
   Card,
   Chip,
+  ErrorState,
   InterestScale,
   ProgressBar,
   Segmented,
+  Skeleton,
   TextField,
 } from '@/components/ui';
 import { accentOptions, useTheme, type ThemeMode } from '@/theme/ThemeProvider';
@@ -19,6 +22,7 @@ type LanguageKey = 'langUk' | 'langEn';
 export function UiKit() {
   const { t } = useTranslation();
   const { mode, setMode, accent, setAccent } = useTheme();
+  const toast = useToast();
   const [interest, setInterest] = useState<number | null>(4);
   const [format, setFormat] = useState<Format>('offline');
   const [languages, setLanguages] = useState<LanguageKey[]>(['langUk', 'langEn']);
@@ -65,6 +69,29 @@ export function UiKit() {
         <Card>
           <h2>{t('kit.api')}</h2>
           <ApiStatus />
+        </Card>
+        <Card>
+          <h2>{t('kit.feedback')}</h2>
+          <div className="kit-row">
+            <Button variant="secondary" onClick={() => toast.success(t('kit.toastSuccessText'))}>
+              {t('kit.toastSuccess')}
+            </Button>
+            <Button variant="secondary" onClick={() => toast.error(t('kit.toastErrorText'))}>
+              {t('kit.toastError')}
+            </Button>
+            <Button variant="secondary" onClick={() => toast.info(t('kit.toastInfoText'))}>
+              {t('kit.toastInfo')}
+            </Button>
+          </div>
+          <div className="kit-row">
+            <Skeleton width={44} height={44} circle />
+            <Skeleton width={220} height={18} />
+            <Skeleton width={120} height={18} />
+          </div>
+          <ErrorState
+            message={t('kit.errorStateText')}
+            onRetry={() => toast.info(t('kit.toastInfoText'))}
+          />
         </Card>
         <div className="kit-grid">
           <Card>

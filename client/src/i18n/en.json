@@ -43,7 +43,9 @@
     "en": "English"
   },
   "common": {
-    "remove": "Remove"
+    "remove": "Remove",
+    "close": "Close",
+    "retry": "Try again"
   },
   "kit": {
     "themeAccent": "Theme and accent",
@@ -72,7 +74,15 @@
     "api": "API connection",
     "apiLoading": "Checking…",
     "apiError": "The backend is unreachable. Start it with pnpm dev in the repository root.",
-    "apiOk": "The backend responded: {{value}}"
+    "apiOk": "The backend responded: {{value}}",
+    "feedback": "Notifications, loading, errors",
+    "toastSuccess": "Saved",
+    "toastError": "Error",
+    "toastInfo": "Info",
+    "toastSuccessText": "Changes saved",
+    "toastErrorText": "Could not save the changes",
+    "toastInfoText": "A new player is on your list",
+    "errorStateText": "Could not load the list of games"
   },
   "auth": {
     "loading": "Loading…",
@@ -106,9 +116,21 @@
       "email": "Enter a valid email address",
       "passwordShort": "The password must be at least 8 characters",
       "nickname": "The nickname must be 2 to 30 characters",
-      "invalidCredentials": "Wrong email or password",
-      "network": "Cannot reach the server",
-      "generic": "The action failed, please try again"
+      "invalidCredentials": "Wrong email or password"
     }
+  },
+  "errors": {
+    "network": "Cannot reach the server",
+    "sessionExpired": "Your session has ended, please sign in again",
+    "forbidden": "You do not have permission for this action",
+    "notFound": "Nothing found",
+    "generic": "The action failed, please try again",
+    "offline": "No internet connection. Changes will not be saved.",
+    "boundaryTitle": "Something went wrong",
+    "boundaryText": "An unexpected error occurred. Reload the page, no data was lost.",
+    "reload": "Reload the page"
+  },
+  "toast": {
+    "region": "Notifications"
   }
 }
