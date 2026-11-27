@@ -1,7 +1,7 @@
 import type { Types } from 'mongoose';
 import { GameSessionModel, PreferenceModel, ReviewModel } from '../models/index.js';
 
-const TIME_ZONE = 'Europe/Kiev';
+const TIME_ZONE = 'Europe/Kyiv';
 
 export interface GamePopularityRow {
   gameId: string;
