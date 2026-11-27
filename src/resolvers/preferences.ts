@@ -1,6 +1,6 @@
 import { checkId, notFound, requireUser, translateMongoError } from '../errors.js';
 import type { Resolvers } from '../generated/graphql.js';
-import { GameModel, PreferenceModel, UserModel } from '../models/index.js';
+import { GameModel, PreferenceModel } from '../models/index.js';
 
 export const preferenceResolvers: Resolvers = {
   Mutation: {
@@ -31,7 +31,9 @@ export const preferenceResolvers: Resolvers = {
   },
   Preference: {
     id: (preference) => preference._id.toString(),
-    user: async (preference) => (await UserModel.findById(preference.user))!,
-    game: async (preference) => (await GameModel.findById(preference.game))!,
+    user: async (preference, _args, context) =>
+      (await context.loaders.userById.load(preference.user.toString()))!,
+    game: async (preference, _args, context) =>
+      (await context.loaders.gameById.load(preference.game.toString()))!,
   },
 };

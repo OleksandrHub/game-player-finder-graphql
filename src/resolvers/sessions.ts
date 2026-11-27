@@ -12,7 +12,6 @@ import {
   GameModel,
   GameSessionModel,
   ParticipationModel,
-  UserModel,
   type GameDoc,
   type GameSessionDoc,
 } from '../models/index.js';
@@ -198,23 +197,18 @@ export const sessionResolvers: Resolvers = {
   },
   GameSession: {
     id: (session) => session._id.toString(),
-    game: async (session) => (await GameModel.findById(session.game))!,
-    organizer: async (session) => (await UserModel.findById(session.organizer))!,
-    participants: async (session) => {
-      const participations = await ParticipationModel.find({ session: session._id }).sort({
-        joinedAt: 1,
-      });
-      const users = await UserModel.find({ _id: { $in: participations.map((item) => item.user) } });
-      const byId = new Map(users.map((user) => [user._id.toString(), user]));
-      return participations.flatMap((item) => byId.get(item.user.toString()) ?? []);
-    },
-    participantsCount: async (session) =>
-      ParticipationModel.countDocuments({ session: session._id }),
-    spotsLeft: async (session) =>
-      session.maxPlayers - (await ParticipationModel.countDocuments({ session: session._id })),
-    joined: async (session, _args, context) =>
-      context.user
-        ? Boolean(await ParticipationModel.exists({ session: session._id, user: context.user._id }))
-        : false,
+    game: async (session, _args, context) =>
+      (await context.loaders.gameById.load(session.game.toString()))!,
+    organizer: async (session, _args, context) =>
+      (await context.loaders.userById.load(session.organizer.toString()))!,
+    participants: (session, _args, context) =>
+      context.loaders.participantsBySession.load(session._id.toString()),
+    participantsCount: (session, _args, context) =>
+      context.loaders.participantCountBySession.load(session._id.toString()),
+    spotsLeft: async (session, _args, context) =>
+      session.maxPlayers -
+      (await context.loaders.participantCountBySession.load(session._id.toString())),
+    joined: (session, _args, context) =>
+      context.loaders.joinedBySession.load(session._id.toString()),
   },
 };

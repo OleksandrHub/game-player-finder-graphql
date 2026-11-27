@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import { badInput, checkId, requireUser, translateMongoError } from '../errors.js';
 import type { Resolvers } from '../generated/graphql.js';
-import { GameModel, GenreModel, ReviewModel } from '../models/index.js';
+import { GameModel, GenreModel } from '../models/index.js';
 import {
   cursorObjectId,
   decodeCursor,
@@ -82,14 +82,16 @@ export const catalogResolvers: Resolvers = {
   },
   Game: {
     id: (game) => game._id.toString(),
-    genres: async (game) => GenreModel.find({ _id: { $in: game.genres } }).sort({ name: 1 }),
-    averageRating: async (game) => {
-      const [row] = await ReviewModel.aggregate<{ average: number }>([
-        { $match: { game: game._id } },
-        { $group: { _id: null, average: { $avg: '$rating' } } },
-      ]);
-      return row ? Math.round(row.average * 100) / 100 : null;
+    genres: async (game, _args, context) => {
+      const genres = await context.loaders.genreById.loadMany(
+        game.genres.map((id) => id.toString()),
+      );
+      return genres
+        .flatMap((genre) => (genre && !(genre instanceof Error) ? [genre] : []))
+        .sort((a, b) => a.name.localeCompare(b.name));
     },
-    reviews: async (game) => ReviewModel.find({ game: game._id }).sort({ createdAt: -1 }),
+    averageRating: (game, _args, context) =>
+      context.loaders.averageRatingByGame.load(game._id.toString()),
+    reviews: (game, _args, context) => context.loaders.reviewsByGame.load(game._id.toString()),
   },
 };

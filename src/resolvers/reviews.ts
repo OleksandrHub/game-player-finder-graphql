@@ -7,13 +7,7 @@ import {
   translateMongoError,
 } from '../errors.js';
 import type { Resolvers } from '../generated/graphql.js';
-import {
-  GameModel,
-  GameSessionModel,
-  ParticipationModel,
-  ReviewModel,
-  UserModel,
-} from '../models/index.js';
+import { GameModel, GameSessionModel, ParticipationModel, ReviewModel } from '../models/index.js';
 
 export const reviewResolvers: Resolvers = {
   Mutation: {
@@ -63,8 +57,11 @@ export const reviewResolvers: Resolvers = {
   },
   Review: {
     id: (review) => review._id.toString(),
-    author: async (review) => (await UserModel.findById(review.author))!,
-    game: async (review) => (await GameModel.findById(review.game))!,
-    session: async (review) => (review.session ? GameSessionModel.findById(review.session) : null),
+    author: async (review, _args, context) =>
+      (await context.loaders.userById.load(review.author.toString()))!,
+    game: async (review, _args, context) =>
+      (await context.loaders.gameById.load(review.game.toString()))!,
+    session: (review, _args, context) =>
+      review.session ? context.loaders.sessionById.load(review.session.toString()) : null,
   },
 };
