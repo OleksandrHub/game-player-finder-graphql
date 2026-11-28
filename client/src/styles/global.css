@@ -8,6 +8,7 @@
 @import './sessions.css';
 @import './players.css';
 @import './home.css';
+@import './effects.css';
 
 * {
   box-sizing: border-box;

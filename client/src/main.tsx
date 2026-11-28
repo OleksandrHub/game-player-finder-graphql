@@ -5,6 +5,7 @@ import { ApolloProvider } from '@apollo/client/react';
 import { apolloClient } from '@/api/client';
 import { App } from '@/app/App';
 import { AuthProvider } from '@/auth/AuthProvider';
+import { CursorLight } from '@/components/CursorLight';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastProvider } from '@/components/ToastProvider';
 import '@/i18n';
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ApolloProvider client={apolloClient}>
       <ThemeProvider>
+        <CursorLight />
         <ToastProvider>
           <AuthProvider>
             <BrowserRouter>

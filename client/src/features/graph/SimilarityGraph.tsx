@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useTheme } from '@/theme/ThemeProvider';
 import { formatPercent } from '@/lib/format';
 import { hashString, seededRandom } from '@/lib/hash';
 import {
@@ -305,14 +306,14 @@ function CursorLight({
       7,
       delta,
     );
-    lamp.intensity = (colors.dark ? 38 : 10) * level.current;
-    (halo.material as THREE.SpriteMaterial).opacity = (colors.dark ? 0.6 : 0.3) * level.current;
+    lamp.intensity = (colors.dark ? 16 : 5) * level.current;
+    (halo.material as THREE.SpriteMaterial).opacity = (colors.dark ? 0.28 : 0.14) * level.current;
   });
 
   return (
     <>
       <pointLight ref={light} color={colors.primary} distance={14} intensity={0} />
-      <sprite ref={sprite} scale={[2.4, 2.4, 1]}>
+      <sprite ref={sprite} scale={[1.6, 1.6, 1]}>
         <spriteMaterial
           map={texture}
           color={colors.primary}
@@ -386,6 +387,7 @@ export default function SimilarityGraph({
   const { t, i18n } = useTranslation();
   const colors = useSceneColors();
   const reducedMotion = usePrefersReducedMotion();
+  const { cursorGlow } = useTheme();
   const nodes = useMemo(() => layoutPlayers(players), [players]);
   const texture = useMemo(() => createGlowTexture(), []);
 
@@ -433,7 +435,7 @@ export default function SimilarityGraph({
             onSelect={onSelect}
           />
         ))}
-        <CursorLight colors={colors} texture={texture} enabled={!reducedMotion} />
+        <CursorLight colors={colors} texture={texture} enabled={cursorGlow && !reducedMotion} />
         <OrbitControls
           enablePan={false}
           enableDamping

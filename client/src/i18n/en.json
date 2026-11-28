@@ -167,6 +167,16 @@
     "uk": "Українська",
     "en": "English"
   },
+  "effects": {
+    "label": "Visual effects",
+    "auto": "Auto",
+    "high": "Full",
+    "low": "Reduced",
+    "hint": "Reduced effects turn off the glass blur and heavy animations. Helps on weak devices.",
+    "cursor": "Cursor glow",
+    "on": "On",
+    "off": "Off"
+  },
   "common": {
     "remove": "Remove",
     "close": "Close",

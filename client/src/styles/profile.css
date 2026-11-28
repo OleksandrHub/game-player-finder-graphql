@@ -150,3 +150,9 @@
     justify-self: start;
   }
 }
+
+.settings-hint {
+  max-width: 420px;
+  font-size: 13px;
+  color: var(--muted);
+}

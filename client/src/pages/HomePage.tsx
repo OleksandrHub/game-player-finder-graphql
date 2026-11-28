@@ -108,7 +108,7 @@ export function HomePage() {
             {cardPlayer ? (
               <PlayerCard
                 player={cardPlayer}
-                pinned={cardPlayer.id === selectedId && hoveredId === null && listId === null}
+                pinned={cardPlayer.id === selectedId}
                 onClose={() => setSelectedId(null)}
               />
             ) : null}
