@@ -7,6 +7,9 @@ import { Page } from '@/components/Page';
 import { GamesPage } from '@/pages/GamesPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { SessionNewPage } from '@/pages/SessionNewPage';
+import { SessionPage } from '@/pages/SessionPage';
+import { SessionsPage } from '@/pages/SessionsPage';
 import { UiKit } from '@/pages/UiKit';
 
 export function App() {
@@ -18,9 +21,9 @@ export function App() {
         <Route element={<Layout />}>
           <Route path={routes.home} element={<Page title={t('pages.home')} />} />
           <Route path={routes.games} element={<GamesPage />} />
-          <Route path={routes.sessions} element={<Page title={t('pages.sessions')} />} />
-          <Route path={routes.sessionNew} element={<Page title={t('pages.sessionNew')} />} />
-          <Route path={routes.session} element={<Page title={t('pages.session')} />} />
+          <Route path={routes.sessions} element={<SessionsPage />} />
+          <Route path={routes.sessionNew} element={<SessionNewPage />} />
+          <Route path={routes.session} element={<SessionPage />} />
           <Route path={routes.player} element={<Page title={t('pages.player')} />} />
           <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
           <Route path={routes.import} element={<Page title={t('pages.import')} />} />

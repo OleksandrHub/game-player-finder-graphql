@@ -5,6 +5,7 @@
 @import './auth.css';
 @import './games.css';
 @import './profile.css';
+@import './sessions.css';
 
 * {
   box-sizing: border-box;

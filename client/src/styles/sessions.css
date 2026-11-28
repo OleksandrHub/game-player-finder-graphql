@@ -1,0 +1,192 @@
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 180ms var(--ease);
+}
+
+.session-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+}
+
+.session-thumb .game-cover {
+  height: 72px;
+}
+
+.session-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.session-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.session-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.session-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.session-link:hover {
+  color: var(--link);
+}
+
+.session-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.session-fill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.session-fill .progress {
+  flex: 1;
+}
+
+.session-count {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.session-action {
+  position: relative;
+  z-index: 1;
+}
+
+.session-joined {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.form-card {
+  max-width: 560px;
+}
+
+.back-link {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--link);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.session-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-hero .game-cover {
+  height: 160px;
+}
+
+.session-hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-hero-body h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.session-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.session-columns h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.participants {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.participant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.participant:hover {
+  background: var(--chip);
+}
+
+.participant-name {
+  font-weight: 600;
+}
+
+.session-cancel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 860px) {
+  .session-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .session-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .session-thumb .game-cover {
+    height: 56px;
+  }
+
+  .session-action {
+    grid-column: 1 / -1;
+  }
+}

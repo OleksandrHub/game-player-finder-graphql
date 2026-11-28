@@ -36,7 +36,8 @@
   transition: opacity 180ms var(--ease);
 }
 
-.games-results.is-refreshing .games-grid {
+.games-results.is-refreshing .games-grid,
+.games-results.is-refreshing .sessions-list {
   opacity: 0.55;
 }
 
