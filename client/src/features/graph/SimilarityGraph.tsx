@@ -1,4 +1,4 @@
-import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Html, Line, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import {
   type GraphNode,
   type GraphPlayer,
 } from './layout';
+import { createGlowTexture } from './glowTexture';
 import { useSceneColors, type SceneColors } from './useSceneColors';
 
 type SimilarityGraphProps = {
@@ -23,36 +24,12 @@ type SimilarityGraphProps = {
   selectedId: string | null;
   onHover: (id: string | null) => void;
   onSelect: (id: string | null) => void;
+  low: boolean;
+  onDegrade: () => void;
 };
 
 const CLICK_DRAG_LIMIT = 6;
 const CURSOR_DEPTH = 6.5;
-
-function createGlowTexture(): THREE.CanvasTexture {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext('2d');
-  if (context) {
-    const gradient = context.createRadialGradient(
-      size / 2,
-      size / 2,
-      0,
-      size / 2,
-      size / 2,
-      size / 2,
-    );
-    gradient.addColorStop(0, 'rgba(255,255,255,1)');
-    gradient.addColorStop(0.3, 'rgba(255,255,255,0.35)');
-    gradient.addColorStop(1, 'rgba(255,255,255,0)');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, size, size);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
 
 function Glow({
   texture,
@@ -147,6 +124,7 @@ function PlayerNode({
   active,
   selected,
   animate,
+  low,
   onHover,
   onSelect,
 }: {
@@ -157,6 +135,7 @@ function PlayerNode({
   active: boolean;
   selected: boolean;
   animate: boolean;
+  low: boolean;
   onHover: (id: string | null) => void;
   onSelect: (id: string) => void;
 }) {
@@ -210,7 +189,7 @@ function PlayerNode({
     <group position={node.position}>
       <group ref={group}>
         <mesh>
-          <sphereGeometry args={[node.size, 32, 32]} />
+          <sphereGeometry args={[node.size, low ? 14 : 32, low ? 14 : 32]} />
           <meshStandardMaterial
             color={tone}
             emissive={tone}
@@ -228,13 +207,15 @@ function PlayerNode({
           <sphereGeometry args={[node.size * 2.4, 12, 12]} />
           <meshBasicMaterial />
         </mesh>
-        <Glow
-          texture={texture}
-          color={tone}
-          scale={node.size * (active ? 8 : 6)}
-          opacity={Math.min(1, 0.35 + node.score * 0.35 + (active ? 0.25 : 0))}
-          dark={colors.dark}
-        />
+        {low ? null : (
+          <Glow
+            texture={texture}
+            color={tone}
+            scale={node.size * (active ? 8 : 6)}
+            opacity={Math.min(1, 0.35 + node.score * 0.35 + (active ? 0.25 : 0))}
+            dark={colors.dark}
+          />
+        )}
         {selected ? (
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[node.size * 1.7, 0.02, 12, 64]} />
@@ -383,6 +364,8 @@ export default function SimilarityGraph({
   selectedId,
   onHover,
   onSelect,
+  low,
+  onDegrade,
 }: SimilarityGraphProps) {
   const { t, i18n } = useTranslation();
   const colors = useSceneColors();
@@ -400,15 +383,19 @@ export default function SimilarityGraph({
       aria-label={t('home.graphLabel', { count: nodes.length })}
     >
       <Canvas
-        dpr={[1, 1.75]}
+        key={low ? 'low' : 'high'}
+        dpr={low ? 1 : [1, 1.75]}
         camera={{ position: [0, 2.6, 10.5], fov: 48 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !low, alpha: true, powerPreference: 'high-performance' }}
         onPointerMissed={() => onSelect(null)}
       >
         <ambientLight intensity={colors.dark ? 0.55 : 0.9} />
         <pointLight position={[0, 0, 0]} intensity={colors.dark ? 30 : 12} color={colors.primary} />
         <pointLight position={[6, 8, 6]} intensity={colors.dark ? 25 : 40} color="#ffffff" />
-        <Dust colors={colors} />
+        {low ? null : (
+          <PerformanceMonitor flipflops={2} onDecline={onDegrade} onFallback={onDegrade} />
+        )}
+        {low ? null : <Dust colors={colors} />}
         <Rings colors={colors} />
         {nodes.map((node) => (
           <Line
@@ -431,6 +418,7 @@ export default function SimilarityGraph({
             active={highlighted.has(node.id)}
             selected={selectedId === node.id}
             animate={!reducedMotion}
+            low={low}
             onHover={onHover}
             onSelect={onSelect}
           />
@@ -441,7 +429,7 @@ export default function SimilarityGraph({
           enableDamping
           minDistance={5}
           maxDistance={15}
-          autoRotate={!reducedMotion}
+          autoRotate={!reducedMotion && !low}
           autoRotateSpeed={0.5}
         />
       </Canvas>

@@ -191,7 +191,7 @@ export function SessionNewPage() {
           options={gameOptions}
           value={gameId}
           error={errors.game}
-          onChange={(event) => chooseGame(event.target.value)}
+          onChange={chooseGame}
         />
         <div className="filters-group">
           <span className="filters-caption">{t('sessions.formatLabel')}</span>

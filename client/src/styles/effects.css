@@ -13,3 +13,267 @@
     display: none;
   }
 }
+
+.tilt {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 420ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+
+.tilt[data-tilt='on'] {
+  transition:
+    transform 90ms linear,
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+
+.tilt::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 50%
+  );
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+
+.tilt[data-tilt='on']::after {
+  opacity: 1;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.page > *,
+.games-grid > *,
+.sessions-list > *,
+.shared-list > *,
+.rank-list > *,
+.similar-list > *,
+.pref-list > *,
+.participants > * {
+  animation: rise 460ms var(--ease) backwards;
+}
+
+.page > :nth-child(2),
+.games-grid > :nth-child(2),
+.sessions-list > :nth-child(2),
+.shared-list > :nth-child(2),
+.rank-list > :nth-child(2),
+.similar-list > :nth-child(2),
+.pref-list > :nth-child(2),
+.participants > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.page > :nth-child(3),
+.games-grid > :nth-child(3),
+.sessions-list > :nth-child(3),
+.shared-list > :nth-child(3),
+.rank-list > :nth-child(3),
+.similar-list > :nth-child(3),
+.pref-list > :nth-child(3),
+.participants > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.page > :nth-child(4),
+.games-grid > :nth-child(4),
+.sessions-list > :nth-child(4),
+.shared-list > :nth-child(4),
+.rank-list > :nth-child(4),
+.similar-list > :nth-child(4),
+.pref-list > :nth-child(4),
+.participants > :nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.page > :nth-child(5),
+.games-grid > :nth-child(5),
+.sessions-list > :nth-child(5),
+.shared-list > :nth-child(5),
+.rank-list > :nth-child(5),
+.similar-list > :nth-child(5),
+.pref-list > :nth-child(5),
+.participants > :nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.page > :nth-child(6),
+.games-grid > :nth-child(6),
+.sessions-list > :nth-child(6),
+.shared-list > :nth-child(6),
+.rank-list > :nth-child(6),
+.similar-list > :nth-child(6),
+.pref-list > :nth-child(6),
+.participants > :nth-child(6) {
+  animation-delay: 225ms;
+}
+
+.page > :nth-child(7),
+.games-grid > :nth-child(7),
+.sessions-list > :nth-child(7),
+.shared-list > :nth-child(7),
+.rank-list > :nth-child(7),
+.similar-list > :nth-child(7),
+.pref-list > :nth-child(7),
+.participants > :nth-child(7) {
+  animation-delay: 270ms;
+}
+
+.page > :nth-child(8),
+.games-grid > :nth-child(8),
+.sessions-list > :nth-child(8),
+.shared-list > :nth-child(8),
+.rank-list > :nth-child(8),
+.similar-list > :nth-child(8),
+.pref-list > :nth-child(8),
+.participants > :nth-child(8) {
+  animation-delay: 315ms;
+}
+
+.page > :nth-child(9),
+.games-grid > :nth-child(9),
+.sessions-list > :nth-child(9),
+.shared-list > :nth-child(9),
+.rank-list > :nth-child(9),
+.similar-list > :nth-child(9),
+.pref-list > :nth-child(9),
+.participants > :nth-child(9) {
+  animation-delay: 360ms;
+}
+
+.page > :nth-child(10),
+.games-grid > :nth-child(10),
+.sessions-list > :nth-child(10),
+.shared-list > :nth-child(10),
+.rank-list > :nth-child(10),
+.similar-list > :nth-child(10),
+.pref-list > :nth-child(10),
+.participants > :nth-child(10) {
+  animation-delay: 405ms;
+}
+
+[data-fx='low'] .page > *,
+[data-fx='low'] .games-grid > *,
+[data-fx='low'] .sessions-list > *,
+[data-fx='low'] .shared-list > *,
+[data-fx='low'] .rank-list > *,
+[data-fx='low'] .similar-list > *,
+[data-fx='low'] .pref-list > *,
+[data-fx='low'] .participants > * {
+  animation: none;
+}
+
+.select {
+  position: relative;
+}
+
+.select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 160px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-arrow {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms var(--ease);
+}
+
+.select-button[aria-expanded='true'] {
+  border-color: var(--glow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--glow) 22%, transparent);
+}
+
+.select-button[aria-expanded='true'] .select-arrow {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.select-button[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.select-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 100%;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--glow) 35%, var(--line));
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.4),
+    0 0 24px color-mix(in srgb, var(--glow) 14%, transparent);
+  transform-origin: top;
+  animation: select-in 150ms var(--ease);
+}
+
+[data-fx='low'] .select-list {
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+.select-option {
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.select-option.is-active {
+  background: var(--chip);
+}
+
+.select-option[aria-selected='true'] {
+  font-weight: 600;
+  color: var(--link);
+}
+
+@keyframes select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.filters {
+  position: relative;
+  z-index: 5;
+}

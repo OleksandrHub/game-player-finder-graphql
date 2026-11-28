@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 import { describeError } from '@/api/describeError';
@@ -9,6 +9,11 @@ import { LanguagesField } from '@/components/LanguagesField';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button, Card, Segmented, TextField } from '@/components/ui';
+import { isWebGLAvailable } from '@/features/graph/webgl';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useTheme } from '@/theme/ThemeProvider';
+
+const AuthScene = lazy(() => import('@/features/auth/AuthScene'));
 
 type Tab = 'login' | 'register';
 type Fields = { nickname: string; email: string; password: string; city: string };
@@ -28,6 +33,10 @@ export function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [target, setTarget] = useState<string | null>(null);
+  const { fx } = useTheme();
+  const reduced = usePrefersReducedMotion();
+  const webgl = useMemo(() => isWebGLAvailable(), []);
+  const showScene = webgl && fx === 'high' && !reduced;
 
   const from = (location.state as { from?: string } | null)?.from ?? routes.home;
 
@@ -102,6 +111,11 @@ export function LoginPage() {
 
   return (
     <div className="auth-page">
+      {showScene ? (
+        <Suspense fallback={null}>
+          <AuthScene />
+        </Suspense>
+      ) : null}
       <header className="auth-top">
         <span className="brand">GamePlayerFinder</span>
         <div className="header-tools">

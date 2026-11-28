@@ -76,13 +76,13 @@ export function GameFilters(props: GameFiltersProps) {
         label={t('games.genreLabel')}
         options={genreOptions}
         value={props.genreId}
-        onChange={(event) => props.onGenre(event.target.value)}
+        onChange={props.onGenre}
       />
       <SelectField
         label={t('games.playersLabel')}
         options={playerOptions}
         value={props.players ? String(props.players) : ''}
-        onChange={(event) => props.onPlayers(event.target.value)}
+        onChange={props.onPlayers}
       />
       <Button variant="ghost" onClick={props.onReset} disabled={!props.isActive}>
         {t('games.reset')}

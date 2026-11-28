@@ -64,7 +64,7 @@ export function SessionFilters(props: SessionFiltersProps) {
         label={t('sessions.gameLabel')}
         options={gameOptions}
         value={props.gameId}
-        onChange={(event) => props.onGame(event.target.value)}
+        onChange={props.onGame}
       />
       <div className="filters-search">
         <TextField

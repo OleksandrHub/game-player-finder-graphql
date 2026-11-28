@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Card, Chip, InterestScale } from '@/components/ui';
+import { useTilt } from '@/hooks/useTilt';
 import { formatNumber } from '@/lib/format';
 import { GameCover } from './GameCover';
 
@@ -26,6 +27,7 @@ const MAX_GENRES = 3;
 
 export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
   const { t, i18n } = useTranslation();
+  const tilt = useTilt();
   const range =
     game.minPlayers === game.maxPlayers
       ? String(game.minPlayers)
@@ -33,7 +35,7 @@ export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
   const visibleGenres = game.genres.slice(0, MAX_GENRES);
 
   return (
-    <Card interactive className="game-card" aria-busy={busy || undefined}>
+    <Card interactive className="game-card tilt" aria-busy={busy || undefined} {...tilt}>
       <GameCover title={game.title} type={game.type} />
       <div className="game-card-body">
         <h2 className="game-title">{game.title}</h2>

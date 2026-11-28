@@ -146,7 +146,12 @@
     "emptyText": "Mark a few games in the catalog and the service will find players with a similar taste.",
     "emptyAction": "Open the game catalog",
     "openProfile": "Open profile",
-    "cardHint": "Click a player to pin the card."
+    "cardHint": "Click a player to pin the card.",
+    "viewLabel": "Map view",
+    "view3d": "3D",
+    "viewList": "List",
+    "listHint": "Players are sorted by preference similarity.",
+    "degraded": "The scene was running slowly, so the quality was lowered automatically."
   },
   "theme": {
     "label": "Theme",
