@@ -7,6 +7,32 @@ export interface LoadCounts {
   updated: number;
 }
 
+const GENRE_COLLATION = { locale: 'uk', strength: 2 } as const;
+
+function genreKey(name: string): string {
+  return name.toLocaleLowerCase('uk');
+}
+
+async function resolveGenres(allNames: string[]): Promise<Map<string, Types.ObjectId>> {
+  const names = [...new Map(allNames.map((name) => [genreKey(name), name])).values()];
+  const ids = new Map<string, Types.ObjectId>();
+  if (names.length === 0) {
+    return ids;
+  }
+  const existing = await GenreModel.find({ name: { $in: names } }).collation(GENRE_COLLATION);
+  for (const genre of existing) {
+    ids.set(genreKey(genre.name), genre._id);
+  }
+  const missing = names.filter((name) => !ids.has(genreKey(name)));
+  if (missing.length > 0) {
+    const created = await GenreModel.insertMany(missing.map((name) => ({ name })));
+    for (const genre of created) {
+      ids.set(genreKey(genre.name), genre._id);
+    }
+  }
+  return ids;
+}
+
 export async function loadGames(rows: GameRow[], dryRun: boolean): Promise<LoadCounts> {
   if (rows.length === 0) {
     return { created: 0, updated: 0 };
@@ -16,17 +42,7 @@ export async function loadGames(rows: GameRow[], dryRun: boolean): Promise<LoadC
     const existing = await GameModel.countDocuments({ title: { $in: titles } });
     return { created: rows.length - existing, updated: existing };
   }
-  const names = [...new Set(rows.flatMap((row) => row.genres))];
-  if (names.length > 0) {
-    await GenreModel.bulkWrite(
-      names.map((name) => ({
-        updateOne: { filter: { name }, update: { $setOnInsert: { name } }, upsert: true },
-      })),
-    );
-  }
-  const genreIds = new Map(
-    (await GenreModel.find({ name: { $in: names } })).map((genre) => [genre.name, genre._id]),
-  );
+  const genreIds = await resolveGenres(rows.flatMap((row) => row.genres));
   const result = await GameModel.bulkWrite(
     rows.map((row) => ({
       updateOne: {
@@ -34,7 +50,7 @@ export async function loadGames(rows: GameRow[], dryRun: boolean): Promise<LoadC
         update: {
           $set: {
             type: row.type,
-            genres: row.genres.map((name) => genreIds.get(name)!),
+            genres: row.genres.map((name) => genreIds.get(genreKey(name))!),
             minPlayers: row.minPlayers,
             maxPlayers: row.maxPlayers,
             ...(row.platform !== undefined ? { platform: row.platform } : {}),

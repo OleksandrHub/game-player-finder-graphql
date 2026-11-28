@@ -253,3 +253,7 @@ a {
 [data-theme='light'] .tab.active .tab-icon {
   color: var(--accent-a);
 }
+
+.page-fallback {
+  min-height: 60vh;
+}

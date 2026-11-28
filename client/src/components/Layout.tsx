@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { routes } from '@/app/routes';
@@ -89,7 +90,9 @@ export function Layout() {
             {t('auth.loading')}
           </div>
         ) : (
-          <Outlet />
+          <Suspense fallback={<div className="page-fallback" role="status" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
         )}
       </main>
       <TabBar />

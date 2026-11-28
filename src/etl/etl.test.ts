@@ -128,6 +128,21 @@ describe('завантаження', () => {
     expect(await GenreModel.countDocuments()).toBe(3);
   });
 
+  it('використовує наявний жанр без урахування регістру й не створює дублікатів', async () => {
+    const existing = await GenreModel.create({ name: 'стратегія' });
+    const content = [
+      'title,type,genres,minPlayers,maxPlayers',
+      'Wingspan,BOARD,Стратегія;Економічна,1,5',
+      'Azul,BOARD,СТРАТЕГІЯ;економічна,2,4',
+    ].join('\n');
+    const report = await runImport({ entity: 'GAMES', format: 'CSV', content, dryRun: false });
+    expect(report).toMatchObject({ created: 2, skipped: 0 });
+    const genres = (await GenreModel.find().sort({ name: 1 })).map((genre) => genre.name);
+    expect(genres).toEqual(['Економічна', 'стратегія']);
+    const wingspan = await GameModel.findOne({ title: 'Wingspan' });
+    expect(wingspan!.genres.map(String)).toContain(existing._id.toString());
+  });
+
   it('у режимі dryRun нічого не записує, але рахує створення й оновлення', async () => {
     const content = 'title,type,minPlayers,maxPlayers\nAzul,BOARD,2,4\nDixit,BOARD,3,6';
     await runImport({
