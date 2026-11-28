@@ -26,6 +26,7 @@ const MAX_RESULTS = 8;
 const REQUEST_GAP_MS = 1100;
 const TIMEOUT_MS = 4000;
 const SETTLEMENTS = new Set(['city', 'town', 'village', 'municipality', 'hamlet']);
+export const EXCLUDED_COUNTRIES: ReadonlySet<string> = new Set(['RU']);
 
 export const FALLBACK_CITIES: readonly CitySuggestion[] = [
   'Київ',
@@ -83,6 +84,10 @@ function parse(items: NominatimItem[]): CitySuggestion[] {
     if (!name) {
       continue;
     }
+    const countryCode = item.address?.country_code?.toUpperCase() ?? null;
+    if (countryCode && EXCLUDED_COUNTRIES.has(countryCode)) {
+      continue;
+    }
     const country = item.address?.country ?? null;
     const key = `${name}|${country ?? ''}`.toLowerCase();
     if (seen.has(key)) {
@@ -92,7 +97,7 @@ function parse(items: NominatimItem[]): CitySuggestion[] {
     results.push({
       name,
       country,
-      countryCode: item.address?.country_code?.toUpperCase() ?? null,
+      countryCode,
     });
   }
   return results.slice(0, MAX_RESULTS);
@@ -132,7 +137,9 @@ export function createCityService(
       const key = `${lang}:${normalized}`;
       const cached = await CitySearchModel.findOne({ key }).lean();
       if (cached) {
-        return cached.results;
+        return cached.results.filter(
+          (city) => !city.countryCode || !EXCLUDED_COUNTRIES.has(city.countryCode),
+        );
       }
       try {
         const params = new URLSearchParams({

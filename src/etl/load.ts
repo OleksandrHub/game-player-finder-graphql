@@ -14,7 +14,13 @@ function genreKey(name: string): string {
 }
 
 async function resolveGenres(allNames: string[]): Promise<Map<string, Types.ObjectId>> {
-  const names = [...new Map(allNames.map((name) => [genreKey(name), name])).values()];
+  const firstByKey = new Map<string, string>();
+  for (const name of allNames) {
+    if (!firstByKey.has(genreKey(name))) {
+      firstByKey.set(genreKey(name), name);
+    }
+  }
+  const names = [...firstByKey.values()];
   const ids = new Map<string, Types.ObjectId>();
   if (names.length === 0) {
     return ids;

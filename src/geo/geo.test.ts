@@ -27,7 +27,7 @@ describe('мови', () => {
 });
 
 describe('підказки міст', () => {
-  it('розбирає відповідь, прибирає дублі, не-населені пункти й міста Росії та кешує результат', async () => {
+  it('розбирає відповідь, прибирає дублі, не-населені пункти та кешує результат', async () => {
     const fetch = vi.fn(
       async (_url: string, _init: RequestInit) =>
         new Response(JSON.stringify(nominatim), { status: 200 }),
