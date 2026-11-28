@@ -49,6 +49,24 @@
     "emptyTitle": "Nothing found",
     "emptyText": "Change the search or clear some of the filters."
   },
+  "profile": {
+    "dataTitle": "Profile details",
+    "save": "Save changes",
+    "saved": "Profile saved",
+    "registered": "Registered on {{date}}",
+    "gamesTitle": "My games ({{total}})",
+    "gamesEmpty": "You haven't marked any games yet. Pick games in the catalog and the service will find similar players.",
+    "gamesOpenCatalog": "Open the catalog",
+    "gamesRemove": "Remove {{title}} from the list",
+    "appearanceTitle": "Appearance",
+    "securityTitle": "Security",
+    "logoutAll": "Sign out on all devices",
+    "logoutAllText": "Ends every session of this account, including this device.",
+    "logoutAllConfirm": "Yes, sign out everywhere",
+    "errors": {
+      "languages": "Choose at least one language"
+    }
+  },
   "theme": {
     "label": "Theme",
     "dark": "Dark",
@@ -71,7 +89,8 @@
   "common": {
     "remove": "Remove",
     "close": "Close",
-    "retry": "Try again"
+    "retry": "Try again",
+    "cancel": "Cancel"
   },
   "kit": {
     "themeAccent": "Theme and accent",

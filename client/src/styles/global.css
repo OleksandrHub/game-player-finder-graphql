@@ -4,6 +4,7 @@
 @import './components.css';
 @import './auth.css';
 @import './games.css';
+@import './profile.css';
 
 * {
   box-sizing: border-box;

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/ToastProvider';
-import { LoginDocument, LogoutDocument, RegisterDocument } from '@/api/auth';
+import { LoginDocument, LogoutAllDocument, LogoutDocument, RegisterDocument } from '@/api/auth';
 import { refreshSession, type AuthPayload, type SessionUser } from '@/auth/refresh';
 import { onSessionExpired, refreshStore } from '@/auth/session';
 import { tokenStore } from '@/auth/tokenStore';
@@ -31,6 +31,8 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  logoutEverywhere: () => Promise<void>;
+  updateUser: (patch: Partial<Omit<SessionUser, 'id'>>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -125,9 +127,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await client.clearStore();
   }, [client]);
 
+  const logoutEverywhere = useCallback(async () => {
+    await client.mutate({ mutation: LogoutAllDocument });
+    tokenStore.set(null);
+    refreshStore.clear();
+    setUser(null);
+    setStatus('anonymous');
+    await client.clearStore();
+  }, [client]);
+
+  const updateUser = useCallback((patch: Partial<Omit<SessionUser, 'id'>>) => {
+    setUser((current) => (current ? { ...current, ...patch } : current));
+  }, []);
+
   const value = useMemo(
-    () => ({ status, user, login, register, logout }),
-    [status, user, login, register, logout],
+    () => ({ status, user, login, register, logout, logoutEverywhere, updateUser }),
+    [status, user, login, register, logout, logoutEverywhere, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

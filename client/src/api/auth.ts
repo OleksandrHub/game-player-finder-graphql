@@ -37,3 +37,9 @@ export const LogoutDocument = graphql(`
     logout(refreshToken: $refreshToken)
   }
 `);
+
+export const LogoutAllDocument = graphql(`
+  mutation LogoutAll {
+    logoutAll
+  }
+`);

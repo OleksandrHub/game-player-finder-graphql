@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiStatus } from '@/components/ApiStatus';
+import { AppearanceSettings } from '@/components/AppearanceSettings';
 import { useToast } from '@/components/ToastProvider';
 import { Page } from '@/components/Page';
 import {
@@ -14,24 +15,16 @@ import {
   Skeleton,
   TextField,
 } from '@/components/ui';
-import { accentOptions, useTheme, type ThemeMode } from '@/theme/ThemeProvider';
 
 type Format = 'offline' | 'online';
 type LanguageKey = 'langUk' | 'langEn';
 
 export function UiKit() {
   const { t } = useTranslation();
-  const { mode, setMode, accent, setAccent } = useTheme();
   const toast = useToast();
   const [interest, setInterest] = useState<number | null>(4);
   const [format, setFormat] = useState<Format>('offline');
   const [languages, setLanguages] = useState<LanguageKey[]>(['langUk', 'langEn']);
-
-  const modeOptions: ReadonlyArray<{ value: ThemeMode; label: string }> = [
-    { value: 'dark', label: t('theme.dark') },
-    { value: 'light', label: t('theme.light') },
-    { value: 'system', label: t('theme.system') },
-  ];
 
   const formatOptions: ReadonlyArray<{ value: Format; label: string }> = [
     { value: 'offline', label: t('kit.offline') },
@@ -43,28 +36,7 @@ export function UiKit() {
       <div className="kit">
         <Card>
           <h2>{t('kit.themeAccent')}</h2>
-          <div className="kit-row">
-            <Segmented
-              label={t('theme.label')}
-              options={modeOptions}
-              value={mode}
-              onChange={setMode}
-            />
-          </div>
-          <div className="kit-row" role="radiogroup" aria-label={t('accent.label')}>
-            {accentOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={accent === option.value}
-                aria-label={t(`accent.${option.value}`)}
-                className="swatch"
-                style={{ background: `linear-gradient(135deg, ${option.from}, ${option.to})` }}
-                onClick={() => setAccent(option.value)}
-              />
-            ))}
-          </div>
+          <AppearanceSettings />
         </Card>
         <Card>
           <h2>{t('kit.api')}</h2>

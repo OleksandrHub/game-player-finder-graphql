@@ -6,6 +6,7 @@ import { Layout } from '@/components/Layout';
 import { Page } from '@/components/Page';
 import { GamesPage } from '@/pages/GamesPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { UiKit } from '@/pages/UiKit';
 
 export function App() {
@@ -23,7 +24,7 @@ export function App() {
           <Route path={routes.player} element={<Page title={t('pages.player')} />} />
           <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
           <Route path={routes.import} element={<Page title={t('pages.import')} />} />
-          <Route path={routes.profile} element={<Page title={t('pages.profile')} />} />
+          <Route path={routes.profile} element={<ProfilePage />} />
           <Route path={routes.uiKit} element={<UiKit />} />
         </Route>
       </Route>

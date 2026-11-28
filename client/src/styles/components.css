@@ -98,6 +98,39 @@
   border-radius: var(--radius-sm);
 }
 
+.field-input:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--glow) 55%, var(--field-line));
+}
+
+.field-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field-select {
+  padding-right: 38px;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.field-select:focus-visible {
+  border-color: var(--glow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--glow) 25%, transparent);
+}
+
+.field-select option {
+  color: var(--text);
+  background: var(--bg);
+}
+
 .field-input::placeholder {
   color: color-mix(in srgb, var(--muted) 70%, transparent);
 }

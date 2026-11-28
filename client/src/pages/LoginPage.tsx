@@ -5,6 +5,7 @@ import { describeError } from '@/api/describeError';
 import { parseApiError } from '@/api/errors';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { LanguagesField } from '@/components/LanguagesField';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button, Card, Segmented, TextField } from '@/components/ui';
@@ -13,7 +14,6 @@ type Tab = 'login' | 'register';
 type Fields = { nickname: string; email: string; password: string; city: string };
 type Errors = Partial<Record<keyof Fields, string>>;
 
-const spokenLanguages = ['uk', 'en', 'pl'] as const;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const emptyFields: Fields = { nickname: '', email: '', password: '', city: '' };
 
@@ -95,11 +95,6 @@ export function LoginPage() {
     }
   };
 
-  const toggleLanguage = (code: string) =>
-    setLanguages((current) =>
-      current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
-    );
-
   const tabs: ReadonlyArray<{ value: Tab; label: string }> = [
     { value: 'login', label: t('auth.login') },
     { value: 'register', label: t('auth.register') },
@@ -172,19 +167,7 @@ export function LoginPage() {
                   value={fields.city}
                   onChange={update('city')}
                 />
-                <fieldset className="auth-languages">
-                  <legend>{t('auth.languages')}</legend>
-                  {spokenLanguages.map((code) => (
-                    <label key={code} className="lang-option">
-                      <input
-                        type="checkbox"
-                        checked={languages.includes(code)}
-                        onChange={() => toggleLanguage(code)}
-                      />
-                      {t(`auth.lang.${code}`)}
-                    </label>
-                  ))}
-                </fieldset>
+                <LanguagesField value={languages} onChange={setLanguages} />
               </>
             ) : null}
             {formError ? (
