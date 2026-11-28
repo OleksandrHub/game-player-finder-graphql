@@ -85,10 +85,10 @@ function Network({ colors }: { colors: SceneColors }) {
   );
 }
 
-export default function AuthScene() {
+export default function AuthScene({ className = 'auth-bg' }: { className?: string }) {
   const colors = useSceneColors();
   return (
-    <div className="auth-bg" aria-hidden="true">
+    <div className={className} aria-hidden="true">
       <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 9], fov: 50 }} gl={{ alpha: true }}>
         <Network colors={colors} />
       </Canvas>

@@ -6,6 +6,7 @@ import { PlayerDocument } from '@/api/players';
 import { describeError } from '@/api/describeError';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { useLoginLink } from '@/auth/useLoginLink';
 import { ButtonLink, Card, Chip, ErrorState, Skeleton } from '@/components/ui';
 import { GameCover } from '@/features/games/GameCover';
 import { WhyRecommended } from '@/features/players/WhyRecommended';
@@ -28,7 +29,8 @@ function PlayerSkeleton() {
 export function PlayerPage() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
-  const { user: me } = useAuth();
+  const { user: me, status } = useAuth();
+  const loginLink = useLoginLink();
   const actions = useSessionActions();
   const { data, loading, error, refetch } = useQuery(PlayerDocument, { variables: { id } });
   const player = data?.user;
@@ -86,7 +88,15 @@ export function PlayerPage() {
           ) : null}
         </Card>
 
-        {isMe ? null : <WhyRecommended playerId={player.id} playerLevels={levels} />}
+        {isMe ? null : status === 'authenticated' ? (
+          <WhyRecommended playerId={player.id} playerLevels={levels} />
+        ) : (
+          <Card className="empty-state">
+            <h2 className="block-title">{t('players.whyTitle')}</h2>
+            <p>{t('players.whyGuest')}</p>
+            <ButtonLink {...loginLink}>{t('nav.login')}</ButtonLink>
+          </Card>
+        )}
 
         <Card>
           <h2 className="block-title">{t('players.gamesTitle', { total: games.length })}</h2>

@@ -22,3 +22,29 @@ export const HomeDocument = graphql(`
     }
   }
 `);
+
+export const GuestHomeDocument = graphql(`
+  query GuestHome {
+    popularGames(limit: 4) {
+      fans
+      averageInterest
+      game {
+        id
+        title
+        type
+        genres {
+          id
+          name
+        }
+      }
+    }
+    sessions(first: 3) {
+      totalCount
+      edges {
+        node {
+          ...SessionCard
+        }
+      }
+    }
+  }
+`);

@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { HomeDocument } from '@/api/home';
+import { GuestHome } from '@/features/home/GuestHome';
 import { describeError } from '@/api/describeError';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
@@ -49,7 +50,7 @@ function GraphSkeleton() {
   return <Skeleton height="100%" className="graph-skeleton" />;
 }
 
-export function HomePage() {
+function ForMe() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const actions = useSessionActions();
@@ -279,4 +280,9 @@ export function HomePage() {
       {content}
     </section>
   );
+}
+
+export function HomePage() {
+  const { status } = useAuth();
+  return status === 'authenticated' ? <ForMe /> : <GuestHome />;
 }

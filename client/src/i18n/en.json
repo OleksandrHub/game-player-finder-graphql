@@ -8,7 +8,10 @@
     "profile": "Profile",
     "primary": "Main navigation",
     "secondary": "Secondary navigation",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "home": "Home",
+    "login": "Sign in",
+    "register": "Sign up"
   },
   "pages": {
     "login": "Sign in and register",
@@ -47,7 +50,8 @@
     "showMore": "Show more",
     "loadingMore": "Loading…",
     "emptyTitle": "Nothing found",
-    "emptyText": "Change the search or clear some of the filters."
+    "emptyText": "Change the search or clear some of the filters.",
+    "loginToRate": "Sign in to rate"
   },
   "profile": {
     "dataTitle": "Profile details",
@@ -114,7 +118,8 @@
       "city": "Enter a city for an offline session",
       "startsAt": "Enter a date and time in the future",
       "maxPlayers": "This game needs {{min}} to {{max}} players"
-    }
+    },
+    "loginToJoin": "Sign in or sign up to join the session."
   },
   "players": {
     "back": "Back to the game catalog",
@@ -130,7 +135,8 @@
     "gamesTitle": "Player's games ({{total}})",
     "gamesEmpty": "The player hasn't marked any games yet.",
     "sessionsTitle": "Player's upcoming sessions",
-    "sessionsEmpty": "No upcoming sessions."
+    "sessionsEmpty": "No upcoming sessions.",
+    "whyGuest": "Sign in to see how your tastes match this player."
   },
   "home": {
     "graphTitle": "Similar players map",
@@ -152,6 +158,34 @@
     "viewList": "List",
     "listHint": "Players are sorted by preference similarity.",
     "degraded": "The scene was running slowly, so the quality was lowered automatically."
+  },
+  "guest": {
+    "ctaRegister": "Create account",
+    "ctaCatalog": "Browse the catalog",
+    "features": {
+      "catalog": {
+        "title": "Game catalog",
+        "text": "Board and video games with filters by genre, type and number of players.",
+        "action": "Open the catalog"
+      },
+      "similar": {
+        "title": "Similar players",
+        "text": "Mark your favourite games and the service will show a 3D map of people with a similar taste.",
+        "action": "Sign up"
+      },
+      "sessions": {
+        "title": "Game sessions",
+        "text": "Offline meetups in your city and online games. Join or create your own.",
+        "action": "Open sessions"
+      }
+    },
+    "popularTitle": "Popular games",
+    "allGames": "All games",
+    "fans_one": "{{count}} fan",
+    "fans_other": "{{count}} fans",
+    "avgInterest": "Average interest {{value}}",
+    "sessionsTitle": "Upcoming sessions",
+    "allSessions": "All sessions"
   },
   "theme": {
     "label": "Theme",
@@ -258,7 +292,8 @@
       "passwordShort": "The password must be at least 8 characters",
       "nickname": "The nickname must be 2 to 30 characters",
       "invalidCredentials": "Wrong email or password"
-    }
+    },
+    "continueGuest": "Continue without signing in"
   },
   "errors": {
     "network": "Cannot reach the server",

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Card, Chip, InterestScale } from '@/components/ui';
+import { useAuth } from '@/auth/AuthProvider';
+import { useLoginLink } from '@/auth/useLoginLink';
+import { ButtonLink, Card, Chip, InterestScale } from '@/components/ui';
 import { useTilt } from '@/hooks/useTilt';
 import { formatNumber } from '@/lib/format';
 import { GameCover } from './GameCover';
@@ -28,6 +30,8 @@ const MAX_GENRES = 3;
 export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
   const { t, i18n } = useTranslation();
   const tilt = useTilt();
+  const { status } = useAuth();
+  const loginLink = useLoginLink();
   const range =
     game.minPlayers === game.maxPlayers
       ? String(game.minPlayers)
@@ -63,12 +67,18 @@ export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
         </div>
         <div className="game-interest">
           <span className="game-interest-label">{t('games.interest')}</span>
-          <InterestScale
-            size="sm"
-            value={level}
-            onChange={onChoose}
-            label={t('games.interestFor', { title: game.title })}
-          />
+          {status === 'authenticated' ? (
+            <InterestScale
+              size="sm"
+              value={level}
+              onChange={onChoose}
+              label={t('games.interestFor', { title: game.title })}
+            />
+          ) : (
+            <ButtonLink variant="secondary" className="btn-sm" {...loginLink}>
+              {t('games.loginToRate')}
+            </ButtonLink>
+          )}
         </div>
       </div>
     </Card>

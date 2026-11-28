@@ -8,6 +8,7 @@ import {
 } from '@/api/games';
 import { describeError } from '@/api/describeError';
 import type { SetPreferenceMutation } from '@/gql/graphql';
+import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
 
 type Preference = { id: string; level: number };
@@ -15,7 +16,8 @@ type Preference = { id: string; level: number };
 export function usePreferences() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { data } = useQuery(MyPreferencesDocument);
+  const { status } = useAuth();
+  const { data } = useQuery(MyPreferencesDocument, { skip: status !== 'authenticated' });
   const [setPreference] = useMutation(SetPreferenceDocument);
   const [removePreference] = useMutation(RemovePreferenceDocument);
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());

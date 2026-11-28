@@ -1,25 +1,35 @@
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { useLoginLink } from '@/auth/useLoginLink';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Layout() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { status, user, logout } = useAuth();
+  const navigate = useNavigate();
+  const loginLink = useLoginLink();
+  const registerLink = useLoginLink('register');
+  const guest = status !== 'authenticated';
 
   const primary = [
-    { to: routes.home, label: t('nav.forMe') },
+    { to: routes.home, label: guest ? t('nav.home') : t('nav.forMe') },
     { to: routes.games, label: t('nav.games') },
     { to: routes.sessions, label: t('nav.sessions') },
   ];
 
   const secondary = [
     { to: routes.analytics, label: t('nav.analytics') },
-    { to: routes.import, label: t('nav.import') },
+    ...(guest ? [] : [{ to: routes.import, label: t('nav.import') }]),
   ];
+
+  const signOut = async () => {
+    await logout();
+    void navigate(routes.home);
+  };
 
   return (
     <div className="shell">
@@ -46,18 +56,35 @@ export function Layout() {
           <LanguageSwitch />
           <ThemeToggle />
         </div>
-        <div className="header-user">
-          <NavLink to={routes.profile} className="profile-link" aria-label={t('nav.profile')}>
-            <span className="avatar">{user?.nickname.slice(0, 2).toUpperCase()}</span>
-            {user?.nickname}
-          </NavLink>
-          <button type="button" className="btn btn-ghost" onClick={() => void logout()}>
-            {t('nav.logout')}
-          </button>
-        </div>
+        {status === 'loading' ? null : guest ? (
+          <div className="header-user">
+            <Link className="btn btn-ghost" to={loginLink.to} state={loginLink.state}>
+              {t('nav.login')}
+            </Link>
+            <Link className="btn btn-primary" to={registerLink.to} state={registerLink.state}>
+              {t('nav.register')}
+            </Link>
+          </div>
+        ) : (
+          <div className="header-user">
+            <NavLink to={routes.profile} className="profile-link" aria-label={t('nav.profile')}>
+              <span className="avatar">{user?.nickname.slice(0, 2).toUpperCase()}</span>
+              {user?.nickname}
+            </NavLink>
+            <button type="button" className="btn btn-ghost" onClick={() => void signOut()}>
+              {t('nav.logout')}
+            </button>
+          </div>
+        )}
       </header>
       <main className="content">
-        <Outlet />
+        {status === 'loading' ? (
+          <div className="splash" role="status">
+            {t('auth.loading')}
+          </div>
+        ) : (
+          <Outlet />
+        )}
       </main>
     </div>
   );

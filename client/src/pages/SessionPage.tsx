@@ -6,6 +6,7 @@ import { describeError } from '@/api/describeError';
 import { SessionDocument } from '@/api/sessions';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { useLoginLink } from '@/auth/useLoginLink';
 import { Button, ButtonLink, Card, Chip, ErrorState, ProgressBar, Skeleton } from '@/components/ui';
 import { GameCover } from '@/features/games/GameCover';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
@@ -25,7 +26,8 @@ export function SessionPage() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, status } = useAuth();
+  const loginLink = useLoginLink();
   const actions = useSessionActions();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const { data, loading, error, refetch } = useQuery(SessionDocument, { variables: { id } });
@@ -128,7 +130,13 @@ export function SessionPage() {
                   {t('sessions.leave')}
                 </Button>
               ) : null}
-              {canJoin ? (
+              {canJoin && status !== 'authenticated' ? (
+                <>
+                  <p className="profile-meta">{t('sessions.loginToJoin')}</p>
+                  <ButtonLink {...loginLink}>{t('nav.login')}</ButtonLink>
+                </>
+              ) : null}
+              {canJoin && status === 'authenticated' ? (
                 <Button disabled={busy} onClick={() => void actions.join(session.id)}>
                   {t('sessions.join')}
                 </Button>

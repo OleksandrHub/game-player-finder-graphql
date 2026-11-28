@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { describeError } from '@/api/describeError';
 import { parseApiError } from '@/api/errors';
 import { routes } from '@/app/routes';
@@ -26,7 +26,8 @@ export function LoginPage() {
   const { t } = useTranslation();
   const { status, login, register } = useAuth();
   const location = useLocation();
-  const [tab, setTab] = useState<Tab>('login');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get('mode') === 'register' ? 'register' : 'login');
   const [fields, setFields] = useState<Fields>(emptyFields);
   const [languages, setLanguages] = useState<string[]>(['uk']);
   const [errors, setErrors] = useState<Errors>({});
@@ -117,7 +118,9 @@ export function LoginPage() {
         </Suspense>
       ) : null}
       <header className="auth-top">
-        <span className="brand">GamePlayerFinder</span>
+        <Link className="brand" to={routes.home}>
+          GamePlayerFinder
+        </Link>
         <div className="header-tools">
           <LanguageSwitch />
           <ThemeToggle />
@@ -125,6 +128,9 @@ export function LoginPage() {
       </header>
       <div className="auth-body">
         <section className="auth-hero">
+          <Link className="back-link" to={from}>
+            ← {t('auth.continueGuest')}
+          </Link>
           <h1>{t('auth.heroTitle')}</h1>
           <p>{t('auth.heroText')}</p>
           <ul>

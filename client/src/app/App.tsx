@@ -19,18 +19,18 @@ export function App() {
   return (
     <Routes>
       <Route path={routes.login} element={<LoginPage />} />
-      <Route element={<RequireAuth />}>
-        <Route element={<Layout />}>
-          <Route path={routes.home} element={<HomePage />} />
-          <Route path={routes.games} element={<GamesPage />} />
-          <Route path={routes.sessions} element={<SessionsPage />} />
+      <Route element={<Layout />}>
+        <Route path={routes.home} element={<HomePage />} />
+        <Route path={routes.games} element={<GamesPage />} />
+        <Route path={routes.sessions} element={<SessionsPage />} />
+        <Route path={routes.session} element={<SessionPage />} />
+        <Route path={routes.player} element={<PlayerPage />} />
+        <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
+        <Route path={routes.uiKit} element={<UiKit />} />
+        <Route element={<RequireAuth />}>
           <Route path={routes.sessionNew} element={<SessionNewPage />} />
-          <Route path={routes.session} element={<SessionPage />} />
-          <Route path={routes.player} element={<PlayerPage />} />
-          <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
           <Route path={routes.import} element={<Page title={t('pages.import')} />} />
           <Route path={routes.profile} element={<ProfilePage />} />
-          <Route path={routes.uiKit} element={<UiKit />} />
         </Route>
       </Route>
     </Routes>

@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { SessionCardFragment } from '@/gql/graphql';
-import { Button, Card, Chip, ProgressBar } from '@/components/ui';
+import { useAuth } from '@/auth/AuthProvider';
+import { useLoginLink } from '@/auth/useLoginLink';
+import { Button, ButtonLink, Card, Chip, ProgressBar } from '@/components/ui';
 import { GameCover } from '@/features/games/GameCover';
 import { formatDateTime, isPast } from '@/lib/format';
 
@@ -14,6 +16,8 @@ type SessionCardProps = {
 
 export function SessionCard({ session, busy, onJoin, match }: SessionCardProps) {
   const { t, i18n } = useTranslation();
+  const { status } = useAuth();
+  const loginLink = useLoginLink();
   const started = isPast(session.startsAt);
   const filled = (session.participantsCount / session.maxPlayers) * 100;
   const canJoin = !session.joined && !started && session.spotsLeft > 0;
@@ -55,6 +59,8 @@ export function SessionCard({ session, busy, onJoin, match }: SessionCardProps) 
       <div className="session-action">
         {session.joined ? (
           <span className="session-joined">{t('sessions.youJoined')}</span>
+        ) : canJoin && status !== 'authenticated' ? (
+          <ButtonLink {...loginLink}>{t('sessions.join')}</ButtonLink>
         ) : canJoin ? (
           <Button onClick={onJoin} disabled={busy}>
             {t('sessions.join')}
