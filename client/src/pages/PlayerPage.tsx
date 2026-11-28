@@ -113,10 +113,7 @@ export function PlayerPage() {
                       src={item.game.coverUrl}
                     />
                   </div>
-                  <Link
-                    className="pref-title"
-                    to={`${routes.games}?q=${encodeURIComponent(item.game.title)}`}
-                  >
+                  <Link className="pref-title" to={`/games/${item.game.id}`}>
                     {item.game.title}
                   </Link>
                   <span className="shared-levels">

@@ -57,7 +57,9 @@
     "playersExact": "exactly {{count}}",
     "playersRange": "{{from}} to {{to}}",
     "playersFrom": "Minimum players",
-    "playersTo": "Maximum players"
+    "playersTo": "Maximum players",
+    "upcomingSessions": "Upcoming sessions with this game",
+    "noSessions": "No sessions planned yet."
   },
   "profile": {
     "dataTitle": "Profile details",
@@ -125,7 +127,21 @@
       "startsAt": "Enter a date and time in the future",
       "maxPlayers": "This game needs {{min}} to {{max}} players"
     },
-    "loginToJoin": "Sign in or sign up to join the session."
+    "loginToJoin": "Sign in or sign up to join the session.",
+    "tabsLabel": "Which sessions to show",
+    "tabAll": "All",
+    "tabMine": "Mine",
+    "tabPast": "Past",
+    "finished": "Finished",
+    "youOrganize": "You organize",
+    "byOrganizer": "organized by {{name}}",
+    "spotsLeft_one": "{{count}} spot left",
+    "spotsLeft_other": "{{count}} spots left",
+    "mineEmptyTitle": "You have no planned sessions",
+    "mineEmptyText": "Join a session or create your own.",
+    "pastEmptyTitle": "You haven't taken part in sessions yet",
+    "pastEmptyText": "After a game your sessions appear here and you can rate them.",
+    "browseAll": "Browse all sessions"
   },
   "players": {
     "back": "Back to the game catalog",
@@ -420,5 +436,30 @@
   },
   "toast": {
     "region": "Notifications"
+  },
+  "reviews": {
+    "ratingRequired": "Choose a rating from 1 to 5",
+    "saved": "Thanks for the review!",
+    "yourRating": "Your rating",
+    "text": "Comment (optional)",
+    "placeholder": "What did you like and what not?",
+    "submit": "Send review",
+    "ratingLabel": "Rated {{value}} of 5",
+    "afterSession": "After the session “{{title}}”",
+    "yours": "Your review:",
+    "howWasIt": "How was your {{game}} game?",
+    "rate": "Rate",
+    "sessionTitle": "Participants' reviews",
+    "sessionEmpty": "Participants haven't left reviews yet.",
+    "gameTitle": "Reviews ({{count}})",
+    "gameEmpty": "No reviews yet. Be the first!",
+    "write": "Write a review",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews"
+  },
+  "dates": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday"
   }
 }

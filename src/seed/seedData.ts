@@ -239,9 +239,44 @@ const sessionSeeds = [
     maxPlayers: 5,
     players: ['iryna'],
   },
+  {
+    title: 'Каркасон у кав’ярні',
+    game: 'Carcassonne',
+    organizer: 'andrii',
+    format: 'OFFLINE',
+    city: 'Тернопіль',
+    startsAt: at(-4, 18),
+    maxPlayers: 5,
+    players: ['oleksandr', 'marta'],
+  },
+  {
+    title: 'Codenames на день народження',
+    game: 'Codenames',
+    organizer: 'iryna',
+    format: 'OFFLINE',
+    city: 'Київ',
+    startsAt: at(-9, 19),
+    maxPlayers: 8,
+    players: ['olena', 'sofiia', 'oleksandr'],
+  },
+  {
+    title: 'Нічний Helldivers 2',
+    game: 'Helldivers 2',
+    organizer: 'bohdan',
+    format: 'ONLINE',
+    startsAt: at(-2, 22),
+    maxPlayers: 4,
+    players: ['oleksandr', 'taras'],
+  },
 ] as const;
 
-const reviewSeeds = [
+const reviewSeeds: {
+  author: string;
+  game: string;
+  session?: string;
+  rating: number;
+  text?: string;
+}[] = [
   { author: 'marta', game: 'Catan', rating: 5, text: 'Класика, яка не набридає.' },
   {
     author: 'andrii',
@@ -253,6 +288,34 @@ const reviewSeeds = [
   { author: 'iryna', game: 'Codenames', rating: 5, text: 'Ідеально для компанії з шести людей.' },
   { author: 'olena', game: 'Ticket to Ride', rating: 4 },
   { author: 'sofiia', game: 'Among Us', rating: 4, text: 'Весело з друзями в голосовому чаті.' },
+  {
+    author: 'andrii',
+    game: 'Carcassonne',
+    session: 'Каркасон у кав’ярні',
+    rating: 5,
+    text: 'Затишний вечір, плитки складалися ідеально.',
+  },
+  {
+    author: 'marta',
+    game: 'Carcassonne',
+    session: 'Каркасон у кав’ярні',
+    rating: 4,
+    text: 'Хотілося ще одну партію.',
+  },
+  {
+    author: 'iryna',
+    game: 'Codenames',
+    session: 'Codenames на день народження',
+    rating: 5,
+    text: 'Сміялися весь вечір.',
+  },
+  {
+    author: 'taras',
+    game: 'Helldivers 2',
+    session: 'Нічний Helldivers 2',
+    rating: 4,
+    text: 'Гарна командна гра, хоча сервери трохи лагали.',
+  },
 ];
 
 function resolve<T>(map: Map<string, T>, key: string): T {
@@ -321,23 +384,26 @@ export async function seedDatabase(): Promise<SeedSummary> {
   await PreferenceModel.insertMany(preferenceDocs);
 
   let participations = 0;
+  const sessionId = new Map<string, Types.ObjectId>();
   for (const { game, organizer, players, ...rest } of sessionSeeds) {
     const session = await GameSessionModel.create({
       ...rest,
       game: resolve(gameId, game),
       organizer: resolve(userId, organizer),
     });
+    sessionId.set(rest.title, session._id);
     for (const nickname of [organizer, ...players]) {
       await ParticipationModel.create({ session: session._id, user: resolve(userId, nickname) });
       participations += 1;
     }
   }
 
-  for (const { author, game, ...rest } of reviewSeeds) {
+  for (const { author, game, session, ...rest } of reviewSeeds) {
     await ReviewModel.create({
       ...rest,
       author: resolve(userId, author),
       game: resolve(gameId, game),
+      session: session ? resolve(sessionId, session) : undefined,
     });
   }
 

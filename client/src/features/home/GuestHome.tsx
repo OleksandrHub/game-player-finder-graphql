@@ -86,10 +86,7 @@ export function GuestHome() {
                   />
                   <div className="game-card-body">
                     <h3 className="game-title">
-                      <Link
-                        className="session-link"
-                        to={`${routes.games}?q=${encodeURIComponent(item.game.title)}`}
-                      >
+                      <Link className="session-link" to={`/games/${item.game.id}`}>
                         {item.game.title}
                       </Link>
                     </h3>

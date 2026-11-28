@@ -2,6 +2,7 @@ export const routes = {
   login: '/login',
   home: '/',
   games: '/games',
+  game: '/games/:id',
   sessions: '/sessions',
   sessionNew: '/sessions/new',
   session: '/sessions/:id',

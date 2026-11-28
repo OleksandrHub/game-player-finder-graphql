@@ -49,10 +49,7 @@ export function PreferenceList({ items }: PreferenceListProps) {
                 <GameCover title={item.game.title} type={item.game.type} src={item.game.coverUrl} />
               </div>
               <div className="pref-info">
-                <Link
-                  className="pref-title"
-                  to={`${routes.games}?q=${encodeURIComponent(item.game.title)}`}
-                >
+                <Link className="pref-title" to={`/games/${item.game.id}`}>
                   {item.game.title}
                 </Link>
                 <span className="pref-type">

@@ -3,6 +3,7 @@ import { routes } from '@/app/routes';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { Layout } from '@/components/Layout';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
+import { GamePage } from '@/pages/GamePage';
 import { GamesPage } from '@/pages/GamesPage';
 import { HomePage } from '@/pages/HomePage';
 import { ImportPage } from '@/pages/ImportPage';
@@ -21,6 +22,7 @@ export function App() {
       <Route element={<Layout />}>
         <Route path={routes.home} element={<HomePage />} />
         <Route path={routes.games} element={<GamesPage />} />
+        <Route path={routes.game} element={<GamePage />} />
         <Route path={routes.sessions} element={<SessionsPage />} />
         <Route path={routes.session} element={<SessionPage />} />
         <Route path={routes.player} element={<PlayerPage />} />

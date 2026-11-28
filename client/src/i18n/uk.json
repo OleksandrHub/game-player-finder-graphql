@@ -57,7 +57,9 @@
     "playersExact": "рівно {{count}}",
     "playersRange": "від {{from}} до {{to}}",
     "playersFrom": "Мінімум гравців",
-    "playersTo": "Максимум гравців"
+    "playersTo": "Максимум гравців",
+    "upcomingSessions": "Найближчі сесії з цією грою",
+    "noSessions": "Запланованих сесій поки немає."
   },
   "profile": {
     "dataTitle": "Дані профілю",
@@ -125,7 +127,23 @@
       "startsAt": "Вкажіть дату й час у майбутньому",
       "maxPlayers": "Для цієї гри потрібно від {{min}} до {{max}} учасників"
     },
-    "loginToJoin": "Щоб приєднатися до сесії, увійдіть або зареєструйтеся."
+    "loginToJoin": "Щоб приєднатися до сесії, увійдіть або зареєструйтеся.",
+    "tabsLabel": "Які сесії показати",
+    "tabAll": "Усі",
+    "tabMine": "Мої",
+    "tabPast": "Минулі",
+    "finished": "Завершилась",
+    "youOrganize": "Ви організатор",
+    "byOrganizer": "організує {{name}}",
+    "spotsLeft_one": "Залишилось {{count}} місце",
+    "spotsLeft_few": "Залишилось {{count}} місця",
+    "spotsLeft_many": "Залишилось {{count}} місць",
+    "spotsLeft_other": "Залишилось {{count}} місця",
+    "mineEmptyTitle": "У вас немає запланованих сесій",
+    "mineEmptyText": "Приєднайтеся до сесії або створіть власну.",
+    "pastEmptyTitle": "Ви ще не брали участі в сесіях",
+    "pastEmptyText": "Після гри тут з’являться ваші сесії, і ви зможете їх оцінити.",
+    "browseAll": "Переглянути всі сесії"
   },
   "players": {
     "back": "До каталогу ігор",
@@ -426,5 +444,32 @@
   },
   "toast": {
     "region": "Сповіщення"
+  },
+  "reviews": {
+    "ratingRequired": "Оберіть оцінку від 1 до 5",
+    "saved": "Дякуємо за відгук!",
+    "yourRating": "Ваша оцінка",
+    "text": "Коментар (необов’язково)",
+    "placeholder": "Що сподобалося, а що ні?",
+    "submit": "Надіслати відгук",
+    "ratingLabel": "Оцінка {{value}} з 5",
+    "afterSession": "Після сесії «{{title}}»",
+    "yours": "Ваш відгук:",
+    "howWasIt": "Як пройшла гра в {{game}}?",
+    "rate": "Оцінити",
+    "sessionTitle": "Відгуки учасників",
+    "sessionEmpty": "Учасники ще не залишили відгуків.",
+    "gameTitle": "Відгуки ({{count}})",
+    "gameEmpty": "Відгуків поки немає. Будьте першим!",
+    "write": "Написати відгук",
+    "count_one": "{{count}} відгук",
+    "count_few": "{{count}} відгуки",
+    "count_many": "{{count}} відгуків",
+    "count_other": "{{count}} відгуку"
+  },
+  "dates": {
+    "today": "Сьогодні",
+    "tomorrow": "Завтра",
+    "yesterday": "Вчора"
   }
 }

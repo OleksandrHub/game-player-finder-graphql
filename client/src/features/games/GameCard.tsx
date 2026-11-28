@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLoginLink } from '@/auth/useLoginLink';
 import { ButtonLink, Card, Chip, InterestScale } from '@/components/ui';
@@ -43,7 +44,11 @@ export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
     <Card interactive className="game-card tilt" aria-busy={busy || undefined} {...tilt}>
       <GameCover title={game.title} type={game.type} src={game.coverUrl} />
       <div className="game-card-body">
-        <h2 className="game-title">{game.title}</h2>
+        <h2 className="game-title">
+          <Link className="session-link" to={`/games/${game.id}`}>
+            {game.title}
+          </Link>
+        </h2>
         <p className="game-meta">
           <span>{t(game.type === 'BOARD' ? 'games.typeBoard' : 'games.typeVideo')}</span>
           <span>{t('games.players', { range })}</span>

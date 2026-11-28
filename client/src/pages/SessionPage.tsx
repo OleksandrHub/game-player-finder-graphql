@@ -9,6 +9,8 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useLoginLink } from '@/auth/useLoginLink';
 import { Button, ButtonLink, Card, Chip, ErrorState, ProgressBar, Skeleton } from '@/components/ui';
 import { GameCover } from '@/features/games/GameCover';
+import { ReviewForm } from '@/features/reviews/ReviewForm';
+import { ReviewList } from '@/features/reviews/ReviewList';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
 import { formatDateTime, isPast } from '@/lib/format';
 
@@ -54,6 +56,10 @@ export function SessionPage() {
     const busy = actions.busyId === session.id;
     const filled = (session.participantsCount / session.maxPlayers) * 100;
     const canJoin = !session.joined && !started && session.spotsLeft > 0;
+    const sessionReviews = session.game.reviews.filter(
+      (review) => review.session?.id === session.id,
+    );
+    const myReview = sessionReviews.find((review) => review.author.id === user?.id);
 
     content = (
       <div className="session-detail">
@@ -66,10 +72,7 @@ export function SessionPage() {
           <div className="session-hero-body">
             <h1>{session.title}</h1>
             <p className="game-meta">
-              <Link
-                className="pref-title"
-                to={`${routes.games}?q=${encodeURIComponent(session.game.title)}`}
-              >
+              <Link className="pref-title" to={`/games/${session.game.id}`}>
                 {session.game.title}
               </Link>
               <span>{formatDateTime(session.startsAt, i18n.language)}</span>
@@ -184,6 +187,24 @@ export function SessionPage() {
             ) : null}
           </Card>
         </div>
+        {started ? (
+          <Card>
+            <h2 className="block-title">{t('reviews.sessionTitle')}</h2>
+            {session.joined && !myReview ? (
+              <div className="review-own">
+                <p className="profile-meta">
+                  {t('reviews.howWasIt', { game: session.game.title })}
+                </p>
+                <ReviewForm gameId={session.game.id} sessionId={session.id} />
+              </div>
+            ) : null}
+            <ReviewList
+              reviews={sessionReviews}
+              showSession={false}
+              empty={t('reviews.sessionEmpty')}
+            />
+          </Card>
+        ) : null}
       </div>
     );
   }

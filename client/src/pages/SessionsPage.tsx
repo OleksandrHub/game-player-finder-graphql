@@ -1,17 +1,23 @@
 import { useQuery } from '@apollo/client/react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { SessionsDocument } from '@/api/sessions';
 import { describeError } from '@/api/describeError';
 import { routes } from '@/app/routes';
+import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
-import { Button, ButtonLink, Card, ErrorState, Skeleton } from '@/components/ui';
+import { Button, ButtonLink, Card, ErrorState, Segmented, Skeleton } from '@/components/ui';
+import { MySessions } from '@/features/sessions/MySessions';
+import { SessionGroups } from '@/features/sessions/SessionGroups';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { SessionFilters } from '@/features/sessions/SessionFilters';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
 import { useSessionsFilter } from '@/features/sessions/useSessionsFilter';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
+
+type Tab = 'all' | 'mine' | 'past';
 
 function SessionsSkeleton() {
   return (
@@ -34,11 +40,19 @@ export function SessionsPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const filters = useSessionsFilter();
+  const { status } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const rawTab = params.get('tab');
+  const tab: Tab =
+    status === 'authenticated' && (rawTab === 'mine' || rawTab === 'past') ? rawTab : 'all';
+  const setTab = (value: Tab) =>
+    setParams(value === 'all' ? {} : { tab: value }, { replace: true });
   const actions = useSessionActions();
   const [loadingMore, setLoadingMore] = useState(false);
 
   const { data, previousData, loading, error, refetch, fetchMore } = useQuery(SessionsDocument, {
     variables: { filter: filters.filter, first: PAGE_SIZE },
+    skip: tab !== 'all',
     notifyOnNetworkStatusChange: true,
   });
 
@@ -83,15 +97,18 @@ export function SessionsPage() {
   } else {
     content = (
       <>
-        <div className="sessions-list" aria-busy={refreshing || undefined}>
-          {sessions.map((session) => (
-            <SessionCard
-              key={session.id}
-              session={session}
-              busy={actions.busyId === session.id}
-              onJoin={() => void actions.join(session.id)}
-            />
-          ))}
+        <div aria-busy={refreshing || undefined}>
+          <SessionGroups
+            sessions={sessions}
+            render={(session) => (
+              <SessionCard
+                key={session.id}
+                session={session}
+                busy={actions.busyId === session.id}
+                onJoin={() => void actions.join(session.id)}
+              />
+            )}
+          />
         </div>
         <div className="games-footer">
           <p className="games-count" aria-live="polite">
@@ -113,19 +130,39 @@ export function SessionsPage() {
         <h1>{t('pages.sessions')}</h1>
         <ButtonLink to={routes.sessionNew}>{t('sessions.create')}</ButtonLink>
       </div>
-      <SessionFilters
-        format={filters.format}
-        onFormat={filters.setFormat}
-        when={filters.when}
-        onWhen={filters.setWhen}
-        gameId={filters.gameId}
-        onGame={filters.setGameId}
-        cityText={filters.cityText}
-        onCity={filters.setCityText}
-        isActive={filters.isActive}
-        onReset={filters.reset}
-      />
-      <div className={refreshing ? 'games-results is-refreshing' : 'games-results'}>{content}</div>
+      {status === 'authenticated' ? (
+        <Segmented
+          label={t('sessions.tabsLabel')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'all', label: t('sessions.tabAll') },
+            { value: 'mine', label: t('sessions.tabMine') },
+            { value: 'past', label: t('sessions.tabPast') },
+          ]}
+        />
+      ) : null}
+      {tab === 'all' ? (
+        <SessionFilters
+          format={filters.format}
+          onFormat={filters.setFormat}
+          when={filters.when}
+          onWhen={filters.setWhen}
+          gameId={filters.gameId}
+          onGame={filters.setGameId}
+          cityText={filters.cityText}
+          onCity={filters.setCityText}
+          isActive={filters.isActive}
+          onReset={filters.reset}
+        />
+      ) : null}
+      {tab === 'all' ? (
+        <div className={refreshing ? 'games-results is-refreshing' : 'games-results'}>
+          {content}
+        </div>
+      ) : (
+        <MySessions mode={tab === 'mine' ? 'upcoming' : 'past'} />
+      )}
     </section>
   );
 }

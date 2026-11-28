@@ -71,3 +71,34 @@ export const RemovePreferenceDocument = graphql(`
     removePreference(gameId: $gameId)
   }
 `);
+
+export const GameDocument = graphql(`
+  query Game($id: ID!) {
+    game(id: $id) {
+      id
+      title
+      type
+      coverUrl
+      minPlayers
+      maxPlayers
+      platform
+      complexity
+      averageRating
+      genres {
+        id
+        name
+      }
+      reviews {
+        ...ReviewItem
+      }
+    }
+    sessions(filter: { gameId: $id }, first: 4) {
+      totalCount
+      edges {
+        node {
+          ...SessionCard
+        }
+      }
+    }
+  }
+`);

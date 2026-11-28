@@ -16,14 +16,133 @@
 .session-card {
   position: relative;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-columns: 64px 88px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 16px;
-  padding: 14px;
+  gap: 18px;
+  padding: 14px 18px 14px 14px;
+}
+
+.session-past {
+  opacity: 0.92;
+}
+
+.session-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  font-family: var(--font-head);
+  line-height: 1.05;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.session-day {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.session-month {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.session-time {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.session-people {
+  display: flex;
+  padding-left: 8px;
+}
+
+.avatar-stack {
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+  font-size: 11px;
+  border: 2px solid color-mix(in srgb, var(--bg) 85%, transparent);
+}
+
+.avatar-more {
+  color: var(--muted);
+}
+
+.session-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+  background: color-mix(in srgb, var(--glow) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glow) 40%, transparent);
+  border-radius: 16px;
+  white-space: nowrap;
+}
+
+.session-footer {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.session-review-cta,
+.session-review-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.session-review-cta span {
+  flex: 1;
+}
+
+.session-review-done q {
+  color: var(--text);
+}
+
+.session-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.session-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.session-group-title::first-letter {
+  text-transform: uppercase;
 }
 
 .session-thumb .game-cover {
-  height: 72px;
+  height: 64px;
 }
 
 .session-main {
@@ -179,14 +298,30 @@
   }
 
   .session-card {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
   }
 
-  .session-thumb .game-cover {
-    height: 56px;
+  .session-date {
+    height: 64px;
+  }
+
+  .session-thumb,
+  .session-people {
+    display: none;
   }
 
   .session-action {
     grid-column: 1 / -1;
+  }
+
+  .session-action .btn {
+    width: 100%;
+  }
+
+  .session-group-title {
+    top: 56px;
+    background: var(--bg);
   }
 }

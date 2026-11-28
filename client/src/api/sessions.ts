@@ -21,6 +21,10 @@ export const SessionCardFragment = graphql(`
       id
       nickname
     }
+    participants {
+      id
+      nickname
+    }
   }
 `);
 
@@ -55,6 +59,9 @@ export const SessionDocument = graphql(`
         minPlayers
         maxPlayers
         platform
+        reviews {
+          ...ReviewItem
+        }
         genres {
           id
           name
@@ -118,5 +125,27 @@ export const LeaveSessionDocument = graphql(`
 export const CancelSessionDocument = graphql(`
   mutation CancelSession($id: ID!) {
     cancelSession(id: $id)
+  }
+`);
+
+export const MySessionsDocument = graphql(`
+  query MySessions {
+    me {
+      id
+      joinedSessions {
+        ...SessionCard
+      }
+      reviews {
+        id
+        rating
+        text
+        session {
+          id
+        }
+        game {
+          id
+        }
+      }
+    }
   }
 `);
