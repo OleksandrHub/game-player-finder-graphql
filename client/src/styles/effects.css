@@ -277,3 +277,9 @@
   position: relative;
   z-index: 5;
 }
+
+.select-list.select-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom;
+}

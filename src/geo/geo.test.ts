@@ -12,6 +12,7 @@ const nominatim = [
   { name: 'Варшава', addresstype: 'city', address: { country: 'Польща', country_code: 'pl' } },
   { name: 'Варшава', addresstype: 'city', address: { country: 'Польща', country_code: 'pl' } },
   { name: 'Варна', addresstype: 'city', address: { country: 'Болгарія', country_code: 'bg' } },
+  { name: 'Вараксино', addresstype: 'village', address: { country: 'Росія', country_code: 'ru' } },
   { name: 'Мазовецьке воєводство', addresstype: 'state', address: { country: 'Польща' } },
 ];
 
@@ -26,7 +27,7 @@ describe('мови', () => {
 });
 
 describe('підказки міст', () => {
-  it('розбирає відповідь, прибирає дублі й не-населені пункти та кешує результат', async () => {
+  it('розбирає відповідь, прибирає дублі, не-населені пункти й міста Росії та кешує результат', async () => {
     const fetch = vi.fn(
       async (_url: string, _init: RequestInit) =>
         new Response(JSON.stringify(nominatim), { status: 200 }),

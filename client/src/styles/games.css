@@ -468,6 +468,20 @@
 
   .session-filters.filters-expanded .filters-more {
     display: flex;
+    align-items: stretch;
+  }
+
+  .filters-expanded .filters-more .filters-group,
+  .filters-expanded .filters-more .field,
+  .filters-expanded .filters-more .range {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters-expanded .filters-more .select-list {
+    right: 0;
+    width: auto;
+    max-width: none;
   }
 }
 

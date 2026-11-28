@@ -1,8 +1,9 @@
 import { useQuery } from '@apollo/client/react';
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CitySuggestionsDocument } from '@/api/geo';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useDropUp } from '@/hooks/useDropUp';
 import { cx } from '@/lib/cx';
 
 type CityFieldProps = {
@@ -21,6 +22,7 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   const query = useDebouncedValue(value.trim(), DELAY);
   const { data, loading } = useQuery(CitySuggestionsDocument, {
     variables: { query, language: i18n.language },
@@ -30,6 +32,7 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
   const suggestions = (data?.citySuggestions ?? []).filter(
     (city) => city.name.toLowerCase() !== value.trim().toLowerCase(),
   );
+  const dropUp = useDropUp(root, open);
   const show = open && value.trim().length >= MIN_QUERY && (suggestions.length > 0 || loading);
 
   const choose = (name: string) => {
@@ -56,7 +59,7 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className="field select">
+    <div className="field select" ref={root}>
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
@@ -81,7 +84,7 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
         onKeyDown={handleKeyDown}
       />
       {show ? (
-        <ul id={`${id}-list`} role="listbox" className="select-list">
+        <ul id={`${id}-list`} role="listbox" className={cx('select-list', dropUp && 'select-up')}>
           {suggestions.length === 0 ? (
             <li className="select-empty" role="presentation">
               {t('city.searching')}

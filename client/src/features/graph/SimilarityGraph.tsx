@@ -1,6 +1,6 @@
-import { Html, Line, OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { Line, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
@@ -59,12 +59,10 @@ function Glow({
 }
 
 function CenterNode({
-  name,
   colors,
   texture,
   animate,
 }: {
-  name: string;
   colors: SceneColors;
   texture: THREE.Texture;
   animate: boolean;
@@ -109,9 +107,6 @@ function CenterNode({
         <torusGeometry args={[0.82, 0.012, 12, 96]} />
         <meshBasicMaterial color={colors.primary} transparent opacity={0.7} />
       </mesh>
-      <Html center position={[0, -0.95, 0]} distanceFactor={10} style={{ pointerEvents: 'none' }}>
-        <span className="graph-label graph-label-me">{name}</span>
-      </Html>
     </group>
   );
 }
@@ -120,7 +115,6 @@ function PlayerNode({
   node,
   colors,
   texture,
-  percent,
   active,
   selected,
   animate,
@@ -131,7 +125,6 @@ function PlayerNode({
   node: GraphNode;
   colors: SceneColors;
   texture: THREE.Texture;
-  percent: string;
   active: boolean;
   selected: boolean;
   animate: boolean;
@@ -223,17 +216,6 @@ function PlayerNode({
           </mesh>
         ) : null}
       </group>
-      <Html
-        center
-        position={[0, -node.size - 0.32, 0]}
-        distanceFactor={10}
-        style={{ pointerEvents: 'none' }}
-      >
-        <span className={active ? 'graph-label graph-label-active' : 'graph-label'}>
-          {node.nickname}
-          <small>{percent}</small>
-        </span>
-      </Html>
     </group>
   );
 }
@@ -357,6 +339,42 @@ function Dust({ colors }: { colors: SceneColors }) {
   );
 }
 
+type LabelAnchor = { id: string; position: [number, number, number] };
+
+const LABEL_DISTANCE = 10.5;
+
+function LabelProjector({
+  anchors,
+  labels,
+}: {
+  anchors: ReadonlyArray<LabelAnchor>;
+  labels: MutableRefObject<Map<string, HTMLElement>>;
+}) {
+  const point = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    for (const anchor of anchors) {
+      const element = labels.current.get(anchor.id);
+      if (!element) {
+        continue;
+      }
+      point.set(...anchor.position);
+      const distance = camera.position.distanceTo(point);
+      point.project(camera);
+      if (point.z > 1) {
+        element.style.visibility = 'hidden';
+        continue;
+      }
+      const x = ((point.x + 1) / 2) * size.width;
+      const y = ((1 - point.y) / 2) * size.height;
+      const scale = THREE.MathUtils.clamp(LABEL_DISTANCE / distance, 0.65, 1.35);
+      element.style.visibility = 'visible';
+      element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      element.style.zIndex = String(Math.round((1 - point.z) * 10000));
+    }
+  });
+  return null;
+}
+
 export default function SimilarityGraph({
   me,
   players,
@@ -373,6 +391,29 @@ export default function SimilarityGraph({
   const { cursorGlow } = useTheme();
   const nodes = useMemo(() => layoutPlayers(players), [players]);
   const texture = useMemo(() => createGlowTexture(), []);
+
+  const labels = useRef(new Map<string, HTMLElement>());
+  const anchors = useMemo<LabelAnchor[]>(
+    () => [
+      { id: 'me', position: [0, -0.95, 0] },
+      ...nodes.map((node) => ({
+        id: node.id,
+        position: [node.position[0], node.position[1] - node.size - 0.32, node.position[2]] as [
+          number,
+          number,
+          number,
+        ],
+      })),
+    ],
+    [nodes],
+  );
+  const labelRef = (id: string) => (element: HTMLElement | null) => {
+    if (element) {
+      labels.current.set(id, element);
+    } else {
+      labels.current.delete(id);
+    }
+  };
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -407,14 +448,13 @@ export default function SimilarityGraph({
             lineWidth={1}
           />
         ))}
-        <CenterNode name={me} colors={colors} texture={texture} animate={!reducedMotion} />
+        <CenterNode colors={colors} texture={texture} animate={!reducedMotion} />
         {nodes.map((node) => (
           <PlayerNode
             key={node.id}
             node={node}
             colors={colors}
             texture={texture}
-            percent={formatPercent(node.score, i18n.language)}
             active={highlighted.has(node.id)}
             selected={selectedId === node.id}
             animate={!reducedMotion}
@@ -424,6 +464,7 @@ export default function SimilarityGraph({
           />
         ))}
         <CursorLight colors={colors} texture={texture} enabled={cursorGlow && !reducedMotion} />
+        <LabelProjector anchors={anchors} labels={labels} />
         <OrbitControls
           enablePan={false}
           enableDamping
@@ -433,6 +474,21 @@ export default function SimilarityGraph({
           autoRotateSpeed={0.5}
         />
       </Canvas>
+      <div className="graph-labels" aria-hidden="true">
+        <span ref={labelRef('me')} className="graph-label graph-label-me">
+          {me}
+        </span>
+        {nodes.map((node) => (
+          <span
+            key={node.id}
+            ref={labelRef(node.id)}
+            className={highlighted.has(node.id) ? 'graph-label graph-label-active' : 'graph-label'}
+          >
+            {node.nickname}
+            <small>{formatPercent(node.score, i18n.language)}</small>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

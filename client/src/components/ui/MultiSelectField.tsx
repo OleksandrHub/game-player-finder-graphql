@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDropUp } from '@/hooks/useDropUp';
 import { cx } from '@/lib/cx';
 
 type Option = { value: string; label: string };
@@ -31,6 +32,7 @@ export function MultiSelectField({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [query, setQuery] = useState('');
+  const dropUp = useDropUp(root, open);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -153,7 +155,7 @@ export function MultiSelectField({
         <span className="select-arrow" aria-hidden="true" />
       </button>
       {open ? (
-        <div className="select-list select-list-multi">
+        <div className={cx('select-list', 'select-list-multi', dropUp && 'select-up')}>
           {searchable ? (
             <input
               ref={search}

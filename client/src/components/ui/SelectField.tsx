@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useDropUp } from '@/hooks/useDropUp';
 import { cx } from '@/lib/cx';
 
 type Option = { value: string; label: string };
@@ -26,6 +27,7 @@ export function SelectField({
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const dropUp = useDropUp(root, open);
 
   const selectedIndex = Math.max(
     0,
@@ -171,7 +173,7 @@ export function SelectField({
           id={`${id}-list`}
           role="listbox"
           aria-labelledby={`${id}-label`}
-          className="select-list"
+          className={cx('select-list', dropUp && 'select-up')}
         >
           {options.map((option, index) => (
             <li

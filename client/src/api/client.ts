@@ -40,6 +40,16 @@ export const apolloClient = new ApolloClient({
   link: refreshLink.concat(authLink).concat(httpLink),
   cache: new InMemoryCache({
     typePolicies: {
+      GameSession: { fields: { participants: { merge: false } } },
+      Game: { fields: { reviews: { merge: false }, genres: { merge: false } } },
+      User: {
+        fields: {
+          preferences: { merge: false },
+          joinedSessions: { merge: false },
+          organizedSessions: { merge: false },
+          reviews: { merge: false },
+        },
+      },
       Query: {
         fields: {
           games: relayStylePagination(['filter']),

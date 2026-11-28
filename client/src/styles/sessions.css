@@ -248,10 +248,9 @@
 }
 
 .session-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: start;
 }
 
 .session-columns h2 {
@@ -293,10 +292,6 @@
 }
 
 @media (max-width: 860px) {
-  .session-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .session-card {
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 12px;
