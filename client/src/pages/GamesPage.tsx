@@ -1,10 +1,11 @@
 import { useQuery } from '@apollo/client/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GamesDocument } from '@/api/games';
 import { describeError } from '@/api/describeError';
 import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
+import { ScrollTopButton } from '@/components/ScrollTopButton';
 import { useToast } from '@/components/ToastProvider';
 import { Button, ButtonLink, Card, ErrorState, Skeleton } from '@/components/ui';
 import { GameCard } from '@/features/games/GameCard';
@@ -12,7 +13,7 @@ import { GameFilters } from '@/features/games/GameFilters';
 import { useGamesFilter } from '@/features/games/useGamesFilter';
 import { usePreferences } from '@/features/games/usePreferences';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 12;
 
 function GamesSkeleton() {
   return (
@@ -48,8 +49,11 @@ export function GamesPage() {
   const games = connection?.edges.map((edge) => edge.node) ?? [];
   const refreshing = loading && !loadingMore && connection !== undefined;
 
+  const sentinel = useRef<HTMLDivElement>(null);
+  const hasNext = connection?.pageInfo.hasNextPage ?? false;
+
   const loadMore = async () => {
-    if (!connection?.pageInfo.endCursor) {
+    if (!connection?.pageInfo.endCursor || loadingMore) {
       return;
     }
     setLoadingMore(true);
@@ -61,6 +65,26 @@ export function GamesPage() {
       setLoadingMore(false);
     }
   };
+
+  const loadMoreRef = useRef(loadMore);
+  loadMoreRef.current = loadMore;
+
+  useEffect(() => {
+    const element = sentinel.current;
+    if (!element || !hasNext || !('IntersectionObserver' in window)) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void loadMoreRef.current();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasNext, games.length]);
 
   let content;
   if (!connection && loading) {
@@ -93,7 +117,7 @@ export function GamesPage() {
             />
           ))}
         </div>
-        <div className="games-footer">
+        <div className="games-footer" ref={sentinel}>
           <p className="games-count" aria-live="polite">
             {t('games.shown', { shown: games.length, total: connection.totalCount })}
           </p>
@@ -122,15 +146,16 @@ export function GamesPage() {
         onSearch={filters.setSearchText}
         type={filters.type}
         onType={filters.setType}
-        genreId={filters.genreId}
-        onGenre={filters.setGenreId}
+        genreIds={filters.genreIds}
+        onGenres={filters.setGenreIds}
         players={filters.players}
         onPlayers={filters.setPlayers}
-        maxPlayersFilter={filters.maxPlayersFilter}
+        activeCount={filters.activeCount}
         isActive={filters.isActive}
         onReset={filters.reset}
       />
       <div className={refreshing ? 'games-results is-refreshing' : 'games-results'}>{content}</div>
+      <ScrollTopButton />
     </section>
   );
 }

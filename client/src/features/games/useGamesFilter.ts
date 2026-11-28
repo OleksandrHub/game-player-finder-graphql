@@ -5,14 +5,15 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 export type TypeOption = 'ALL' | 'BOARD' | 'VIDEO';
 
+export const PLAYERS_MIN = 1;
+export const PLAYERS_MAX = 10;
 const SEARCH_DELAY = 300;
-const MAX_PLAYERS_FILTER = 10;
 
-function parsePlayers(value: string | null): number | undefined {
+function parsePlayers(value: string | null, fallback: number): number {
   const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_PLAYERS_FILTER
+  return Number.isInteger(parsed) && parsed >= PLAYERS_MIN && parsed <= PLAYERS_MAX
     ? parsed
-    : undefined;
+    : fallback;
 }
 
 export function useGamesFilter() {
@@ -22,18 +23,24 @@ export function useGamesFilter() {
 
   const rawType = params.get('type');
   const type: TypeOption = rawType === 'BOARD' || rawType === 'VIDEO' ? rawType : 'ALL';
-  const genreId = params.get('genre') ?? '';
-  const players = parsePlayers(params.get('players'));
+  const genresParam = params.get('genres') ?? '';
+  const genreIds = useMemo(() => genresParam.split(',').filter(Boolean), [genresParam]);
+  const fromRaw = parsePlayers(params.get('from'), PLAYERS_MIN);
+  const toRaw = parsePlayers(params.get('to'), PLAYERS_MAX);
+  const players: [number, number] = [Math.min(fromRaw, toRaw), Math.max(fromRaw, toRaw)];
+  const playersActive = players[0] !== PLAYERS_MIN || players[1] !== PLAYERS_MAX;
   const search = (params.get('q') ?? '').trim();
 
-  const setParam = (key: string, value: string) => {
+  const update = (changes: Record<string, string>) => {
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (value) {
-          next.set(key, value);
-        } else {
-          next.delete(key);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) {
+            next.set(key, value);
+          } else {
+            next.delete(key);
+          }
         }
         return next;
       },
@@ -44,7 +51,7 @@ export function useGamesFilter() {
   useEffect(() => {
     const next = debouncedSearch.trim();
     if (next !== (params.get('q') ?? '')) {
-      setParam('q', next);
+      update({ q: next });
     }
   }, [debouncedSearch]);
 
@@ -53,37 +60,41 @@ export function useGamesFilter() {
     if (type !== 'ALL') {
       value.type = type;
     }
-    if (genreId) {
-      value.genreId = genreId;
+    if (genreIds.length > 0) {
+      value.genreIds = genreIds;
     }
     if (search) {
       value.search = search;
     }
-    if (players) {
-      value.players = players;
+    if (playersActive) {
+      value.playersFrom = players[0];
+      value.playersTo = players[1];
     }
     return value;
-  }, [type, genreId, search, players]);
+  }, [type, genreIds, search, playersActive, players[0], players[1]]);
 
-  const isActive = Object.keys(filter).length > 0 || searchText.trim() !== '';
-
-  const reset = () => {
-    setSearchText('');
-    setParams({}, { replace: true });
-  };
+  const activeCount =
+    (type !== 'ALL' ? 1 : 0) + (genreIds.length > 0 ? 1 : 0) + (playersActive ? 1 : 0);
 
   return {
     filter,
     searchText,
     setSearchText,
     type,
-    setType: (value: TypeOption) => setParam('type', value === 'ALL' ? '' : value),
-    genreId,
-    setGenreId: (value: string) => setParam('genre', value),
+    setType: (value: TypeOption) => update({ type: value === 'ALL' ? '' : value }),
+    genreIds,
+    setGenreIds: (value: string[]) => update({ genres: value.join(',') }),
     players,
-    setPlayers: (value: string) => setParam('players', value),
-    isActive,
-    reset,
-    maxPlayersFilter: MAX_PLAYERS_FILTER,
+    setPlayers: ([from, to]: [number, number]) =>
+      update({
+        from: from === PLAYERS_MIN && to === PLAYERS_MAX ? '' : String(from),
+        to: from === PLAYERS_MIN && to === PLAYERS_MAX ? '' : String(to),
+      }),
+    activeCount,
+    isActive: activeCount > 0 || searchText.trim() !== '',
+    reset: () => {
+      setSearchText('');
+      setParams({}, { replace: true });
+    },
   };
 }

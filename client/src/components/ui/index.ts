@@ -8,3 +8,5 @@ export { TextField } from './TextField';
 export { ErrorState } from './ErrorState';
 export { Skeleton } from './Skeleton';
 export { SelectField } from './SelectField';
+export { MultiSelectField } from './MultiSelectField';
+export { RangeField } from './RangeField';

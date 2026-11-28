@@ -24,6 +24,11 @@ export const catalogResolvers: Resolvers = {
       if (filter?.genreId) {
         conditions.push({ genres: new Types.ObjectId(checkId(filter.genreId, 'genreId')) });
       }
+      if (filter?.genreIds?.length) {
+        conditions.push({
+          genres: { $in: filter.genreIds.map((id) => new Types.ObjectId(checkId(id, 'genreIds'))) },
+        });
+      }
       if (filter?.search) {
         conditions.push({ title: { $regex: escapeRegex(filter.search), $options: 'i' } });
       }
@@ -32,6 +37,17 @@ export const catalogResolvers: Resolvers = {
           minPlayers: { $lte: filter.players },
           maxPlayers: { $gte: filter.players },
         });
+      }
+      if (filter?.playersFrom != null || filter?.playersTo != null) {
+        const from = filter.playersFrom ?? filter.playersTo!;
+        const to = filter.playersTo ?? filter.playersFrom!;
+        if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from) {
+          throw badInput(
+            'Діапазон гравців має складатися з цілих чисел, де playersFrom ≥ 1 і playersTo ≥ playersFrom',
+            'playersFrom',
+          );
+        }
+        conditions.push({ minPlayers: { $lte: from }, maxPlayers: { $gte: to } });
       }
       const where = conditions.length > 0 ? { $and: conditions } : {};
       const totalCount = await GameModel.countDocuments(where);

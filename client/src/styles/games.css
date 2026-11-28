@@ -129,3 +129,252 @@
   margin: 0;
   color: var(--muted);
 }
+
+.filters-more {
+  display: contents;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+.filters .range {
+  min-width: 220px;
+}
+
+.range-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.range-output {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.range-control {
+  position: relative;
+  height: 44px;
+}
+
+.range-track,
+.range-fill {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+
+.range-track {
+  right: 10px;
+  left: 10px;
+  background: var(--field-line);
+}
+
+.range-fill {
+  margin: 0 10px;
+  background: var(--accent);
+}
+
+.range-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+  background: none;
+  appearance: none;
+}
+
+.range-control input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  pointer-events: auto;
+  cursor: grab;
+  background: #fff;
+  border: 3px solid var(--accent-a);
+  border-radius: 50%;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 45%, transparent);
+  appearance: none;
+}
+
+.range-control input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  pointer-events: auto;
+  cursor: grab;
+  background: #fff;
+  border: 3px solid var(--accent-a);
+  border-radius: 50%;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.range-control input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+
+.range-control input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
+}
+
+.select-placeholder {
+  color: var(--muted);
+}
+
+.select-count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 11px;
+}
+
+.select-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check-box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 4px;
+  transition:
+    background 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.select-check[aria-selected='true'] .check-box {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 12px no-repeat,
+    var(--accent);
+  border-color: transparent;
+}
+
+.select-check[aria-selected='true'] {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.select-footer {
+  padding: 4px 4px 0;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.scroll-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--nav);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: rise 220ms var(--ease);
+}
+
+@media (max-width: 768px) {
+  .filters {
+    gap: 12px;
+  }
+
+  .filters-search {
+    flex: 1 1 0;
+  }
+
+  .filters-search .field-hint,
+  .filters-search .field > :first-child {
+    font-size: 13px;
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+    align-self: flex-end;
+  }
+
+  .filters-more {
+    display: none;
+  }
+
+  .filters-expanded .filters-more {
+    display: flex;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .filters-expanded .filters-more .seg {
+    display: flex;
+  }
+
+  .filters-expanded .filters-more .seg-btn {
+    flex: 1;
+  }
+
+  .games-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .game-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .game-card .game-cover {
+    height: 96px;
+  }
+
+  .game-card-body {
+    gap: 4px;
+  }
+
+  .game-title {
+    font-size: 16px;
+  }
+
+  .game-genres .chip {
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .game-interest {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
+  .scroll-top {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    right: 14px;
+  }
+}

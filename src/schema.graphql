@@ -139,8 +139,13 @@ input UpdateProfileInput {
 input GameFilter {
   type: GameType
   genreId: ID
+  "Гра має хоча б один із вказаних жанрів"
+  genreIds: [ID!]
   search: String
   players: Int
+  "Гра підтримує будь-яку кількість гравців від playersFrom до playersTo"
+  playersFrom: Int
+  playersTo: Int
 }
 
 input SessionFilter {

@@ -65,21 +65,21 @@ export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
             <Chip key={genre.id}>{genre.name}</Chip>
           ))}
         </div>
-        <div className="game-interest">
-          <span className="game-interest-label">{t('games.interest')}</span>
-          {status === 'authenticated' ? (
-            <InterestScale
-              size="sm"
-              value={level}
-              onChange={onChoose}
-              label={t('games.interestFor', { title: game.title })}
-            />
-          ) : (
-            <ButtonLink variant="secondary" className="btn-sm" {...loginLink}>
-              {t('games.loginToRate')}
-            </ButtonLink>
-          )}
-        </div>
+      </div>
+      <div className="game-interest">
+        <span className="game-interest-label">{t('games.interest')}</span>
+        {status === 'authenticated' ? (
+          <InterestScale
+            size="sm"
+            value={level}
+            onChange={onChoose}
+            label={t('games.interestFor', { title: game.title })}
+          />
+        ) : (
+          <ButtonLink variant="secondary" className="btn-sm" {...loginLink}>
+            {t('games.loginToRate')}
+          </ButtonLink>
+        )}
       </div>
     </Card>
   );

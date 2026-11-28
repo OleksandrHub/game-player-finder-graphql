@@ -66,6 +66,36 @@ describe('каталог ігор', () => {
     expect(players.data!.games.edges.map((e: any) => e.node.title)).toEqual(['Codenames']);
   });
 
+  it('фільтрує за кількома жанрами та діапазоном гравців', async () => {
+    const query = `query ($f: GameFilter) { games(filter: $f) { totalCount edges { node { title } } } }`;
+    const coop = await GenreModel.findOne({ name: 'кооператив' });
+    const moba = await GenreModel.findOne({ name: 'MOBA' });
+    const genres = await execute(server, query, {
+      f: { genreIds: [coop!._id.toString(), moba!._id.toString()] },
+    });
+    expect(genres.data!.games.edges.map((e: any) => e.node.title).sort()).toEqual([
+      'Dota 2',
+      'Gloomhaven',
+      'Helldivers 2',
+      'Minecraft',
+      'Pandemic',
+    ]);
+    const range = await execute(server, query, {
+      f: { playersFrom: 6, playersTo: 8, type: 'BOARD' },
+    });
+    expect(range.data!.games.edges.map((e: any) => e.node.title)).toEqual(['Codenames']);
+    const five = await execute(server, query, {
+      f: { playersFrom: 5, playersTo: 5, type: 'BOARD' },
+    });
+    expect(five.data!.games.edges.map((e: any) => e.node.title).sort()).toEqual([
+      'Carcassonne',
+      'Codenames',
+      'Ticket to Ride',
+    ]);
+    const invalid = await execute(server, query, { f: { playersFrom: 6, playersTo: 3 } });
+    expect(code(invalid)).toBe('BAD_USER_INPUT');
+  });
+
   it('пагінує курсором без повторів і перевіряє розмір сторінки', async () => {
     const query = `query ($first: Int, $after: String) {
       games(first: $first, after: $after) { totalCount pageInfo { hasNextPage endCursor } edges { node { id } } }

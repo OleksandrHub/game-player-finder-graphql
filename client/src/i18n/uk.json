@@ -35,7 +35,7 @@
     "typeBoard": "Настільні",
     "typeVideo": "Відеоігри",
     "genreLabel": "Жанр",
-    "genreAll": "Будь-який",
+    "genreAll": "Будь-які жанри",
     "playersLabel": "Кількість гравців",
     "playersAny": "Будь-яка",
     "reset": "Скинути фільтри",
@@ -51,7 +51,13 @@
     "loadingMore": "Завантаження…",
     "emptyTitle": "Нічого не знайдено",
     "emptyText": "Змініть пошуковий запит або зніміть частину фільтрів.",
-    "loginToRate": "Увійдіть, щоб оцінити"
+    "loginToRate": "Увійдіть, щоб оцінити",
+    "filtersToggle": "Фільтри",
+    "filtersToggleCount": "Фільтри ({{count}})",
+    "playersExact": "рівно {{count}}",
+    "playersRange": "від {{from}} до {{to}}",
+    "playersFrom": "Мінімум гравців",
+    "playersTo": "Максимум гравців"
   },
   "profile": {
     "dataTitle": "Дані профілю",
@@ -326,7 +332,13 @@
     "remove": "Видалити",
     "close": "Закрити",
     "retry": "Спробувати ще раз",
-    "cancel": "Скасувати"
+    "cancel": "Скасувати",
+    "selected_one": "Вибрано {{count}}",
+    "selected_few": "Вибрано {{count}}",
+    "selected_many": "Вибрано {{count}}",
+    "selected_other": "Вибрано {{count}}",
+    "clear": "Очистити",
+    "toTop": "Нагору"
   },
   "kit": {
     "themeAccent": "Тема й акцент",

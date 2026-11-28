@@ -35,7 +35,7 @@
     "typeBoard": "Board",
     "typeVideo": "Video games",
     "genreLabel": "Genre",
-    "genreAll": "Any",
+    "genreAll": "Any genres",
     "playersLabel": "Players",
     "playersAny": "Any",
     "reset": "Reset filters",
@@ -51,7 +51,13 @@
     "loadingMore": "Loading…",
     "emptyTitle": "Nothing found",
     "emptyText": "Change the search or clear some of the filters.",
-    "loginToRate": "Sign in to rate"
+    "loginToRate": "Sign in to rate",
+    "filtersToggle": "Filters",
+    "filtersToggleCount": "Filters ({{count}})",
+    "playersExact": "exactly {{count}}",
+    "playersRange": "{{from}} to {{to}}",
+    "playersFrom": "Minimum players",
+    "playersTo": "Maximum players"
   },
   "profile": {
     "dataTitle": "Profile details",
@@ -322,7 +328,11 @@
     "remove": "Remove",
     "close": "Close",
     "retry": "Try again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear",
+    "toTop": "Back to top"
   },
   "kit": {
     "themeAccent": "Theme and accent",
