@@ -25,7 +25,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 64px;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   padding: 40px 64px 64px;
 }
@@ -36,7 +36,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding-top: 24px;
 }
 
 .auth-hero h1 {
@@ -168,4 +167,42 @@
   from {
     opacity: 0;
   }
+}
+
+.auth-swap {
+  animation: auth-swap-right 320ms var(--ease);
+}
+
+.auth-swap-login {
+  animation-name: auth-swap-left;
+}
+
+@keyframes auth-swap-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes auth-swap-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-body {
+    align-items: flex-start;
+    gap: 32px;
+    padding: 24px 16px 48px;
+  }
+}
+
+.auth-card .seg {
+  display: flex;
+}
+
+.auth-card .seg-btn {
+  flex: 1;
 }

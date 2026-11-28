@@ -261,6 +261,53 @@
   background: var(--accent);
 }
 
+.seg-animated {
+  position: relative;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ghost);
+  border: 1px solid var(--ghost-line);
+  border-radius: calc(var(--radius-sm) + 3px);
+  isolation: isolate;
+}
+
+.seg-animated .seg-btn,
+.seg-animated .seg-btn:first-child,
+.seg-animated .seg-btn:last-child,
+.seg-animated .seg-btn + .seg-btn {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  transition:
+    color 200ms var(--ease),
+    background 200ms var(--ease);
+}
+
+.seg-animated .seg-btn:hover:not([aria-checked='true']) {
+  background: var(--chip);
+}
+
+.seg-animated.seg-compact .seg-btn {
+  height: 26px;
+}
+
+.seg-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: 0;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--glow) 30%, transparent);
+  transition:
+    transform 280ms var(--ease),
+    width 280ms var(--ease);
+}
+
 .kit {
   display: flex;
   flex-direction: column;

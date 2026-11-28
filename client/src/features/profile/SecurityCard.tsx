@@ -19,6 +19,7 @@ export function SecurityCard() {
     setBusy(true);
     try {
       await logoutEverywhere();
+      void navigate(routes.home);
     } catch (error) {
       toast.error(describeError(t, error));
       setBusy(false);
@@ -43,7 +44,10 @@ export function SecurityCard() {
         <div className="profile-actions">
           <Button
             variant="secondary"
-            onClick={() => void logout().then(() => navigate(routes.home))}
+            onClick={() => {
+              void navigate(routes.home);
+              void logout();
+            }}
           >
             {t('nav.logout')}
           </Button>

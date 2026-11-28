@@ -25,7 +25,7 @@ export const AnalyticsDocument = graphql(`
       sessionsCount
       averageParticipants
     }
-    topRatedGames(minReviews: 1, limit: 6) {
+    topRatedGames(minReviews: 1, limit: 8) {
       averageRating
       reviewsCount
       game {

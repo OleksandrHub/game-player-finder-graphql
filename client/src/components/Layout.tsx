@@ -25,8 +25,8 @@ export function Layout() {
   const secondary = [{ to: routes.analytics, label: t('nav.analytics') }];
 
   const signOut = async () => {
-    await logout();
     void navigate(routes.home);
+    await logout();
   };
 
   return (

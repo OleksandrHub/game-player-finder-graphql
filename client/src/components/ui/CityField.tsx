@@ -53,7 +53,7 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
     }
   };
 
-  const describedBy = error ? `${id}-error` : `${id}-hint`;
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
     <div className="field select">
@@ -110,11 +110,11 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
         <span id={`${id}-error`} className="field-error">
           {error}
         </span>
-      ) : (
+      ) : hint ? (
         <span id={`${id}-hint`} className="field-hint">
-          {hint ?? t('city.hint')}
+          {hint}
         </span>
-      )}
+      ) : null}
     </div>
   );
 }

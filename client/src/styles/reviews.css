@@ -203,10 +203,9 @@
 }
 
 .game-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: start;
 }
 
 .game-columns .block-title {
@@ -214,8 +213,7 @@
 }
 
 @media (max-width: 860px) {
-  .game-hero,
-  .game-columns {
+  .game-hero {
     grid-template-columns: minmax(0, 1fr);
   }
 

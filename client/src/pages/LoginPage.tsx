@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { describeError } from '@/api/describeError';
 import { parseApiError } from '@/api/errors';
-import { routes } from '@/app/routes';
+import { isProtectedPath, routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
 import { LanguagesField } from '@/components/LanguagesField';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
@@ -128,7 +128,7 @@ export function LoginPage() {
       </header>
       <div className="auth-body">
         <section className="auth-hero">
-          <Link className="back-link" to={from}>
+          <Link className="back-link" to={isProtectedPath(from) ? routes.home : from}>
             ← {t('auth.continueGuest')}
           </Link>
           <h1>{t('auth.heroTitle')}</h1>
@@ -150,58 +150,60 @@ export function LoginPage() {
               setFormError(null);
             }}
           />
-          <form className="auth-form" onSubmit={submit} noValidate>
-            {tab === 'register' ? (
-              <TextField
-                label={t('auth.nickname')}
-                hint={t('auth.nicknameHint')}
-                autoComplete="off"
-                value={fields.nickname}
-                onChange={update('nickname')}
-                error={errors.nickname}
-              />
-            ) : null}
-            <TextField
-              label={t('auth.email')}
-              type="email"
-              placeholder="name@example.com"
-              autoComplete="email"
-              value={fields.email}
-              onChange={update('email')}
-              error={errors.email}
-            />
-            <TextField
-              label={t('auth.password')}
-              type="password"
-              hint={tab === 'register' ? t('auth.passwordHint') : undefined}
-              autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
-              value={fields.password}
-              onChange={update('password')}
-              error={errors.password}
-            />
-            {tab === 'register' ? (
-              <>
-                <CityField
-                  label={t('auth.city')}
-                  value={fields.city}
-                  onChange={(value) => setFields((current) => ({ ...current, city: value }))}
+          <div key={tab} className={`auth-swap auth-swap-${tab}`}>
+            <form className="auth-form" onSubmit={submit} noValidate>
+              {tab === 'register' ? (
+                <TextField
+                  label={t('auth.nickname')}
+                  hint={t('auth.nicknameHint')}
+                  autoComplete="off"
+                  value={fields.nickname}
+                  onChange={update('nickname')}
+                  error={errors.nickname}
                 />
-                <LanguagesField value={languages} onChange={setLanguages} />
-              </>
-            ) : null}
-            {formError ? (
-              <p className="form-error" role="alert">
-                {formError}
-              </p>
-            ) : null}
-            <Button type="submit" disabled={submitting}>
-              {submitting
-                ? t('auth.submitting')
-                : tab === 'login'
-                  ? t('auth.submitLogin')
-                  : t('auth.submitRegister')}
-            </Button>
-          </form>
+              ) : null}
+              <TextField
+                label={t('auth.email')}
+                type="email"
+                placeholder="name@example.com"
+                autoComplete="email"
+                value={fields.email}
+                onChange={update('email')}
+                error={errors.email}
+              />
+              <TextField
+                label={t('auth.password')}
+                type="password"
+                hint={tab === 'register' ? t('auth.passwordHint') : undefined}
+                autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+                value={fields.password}
+                onChange={update('password')}
+                error={errors.password}
+              />
+              {tab === 'register' ? (
+                <>
+                  <CityField
+                    label={t('auth.city')}
+                    value={fields.city}
+                    onChange={(value) => setFields((current) => ({ ...current, city: value }))}
+                  />
+                  <LanguagesField value={languages} onChange={setLanguages} />
+                </>
+              ) : null}
+              {formError ? (
+                <p className="form-error" role="alert">
+                  {formError}
+                </p>
+              ) : null}
+              <Button type="submit" disabled={submitting}>
+                {submitting
+                  ? t('auth.submitting')
+                  : tab === 'login'
+                    ? t('auth.submitLogin')
+                    : t('auth.submitRegister')}
+              </Button>
+            </form>
+          </div>
         </Card>
       </div>
     </div>
