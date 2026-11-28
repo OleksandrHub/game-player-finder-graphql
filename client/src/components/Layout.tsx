@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useLoginLink } from '@/auth/useLoginLink';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { TabBar } from '@/components/TabBar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Layout() {
@@ -58,7 +59,11 @@ export function Layout() {
             <Link className="btn btn-ghost" to={loginLink.to} state={loginLink.state}>
               {t('nav.login')}
             </Link>
-            <Link className="btn btn-primary" to={registerLink.to} state={registerLink.state}>
+            <Link
+              className="btn btn-primary register-btn"
+              to={registerLink.to}
+              state={registerLink.state}
+            >
               {t('nav.register')}
             </Link>
           </div>
@@ -66,9 +71,13 @@ export function Layout() {
           <div className="header-user">
             <NavLink to={routes.profile} className="profile-link" aria-label={t('nav.profile')}>
               <span className="avatar">{user?.nickname.slice(0, 2).toUpperCase()}</span>
-              {user?.nickname}
+              <span className="profile-name">{user?.nickname}</span>
             </NavLink>
-            <button type="button" className="btn btn-ghost" onClick={() => void signOut()}>
+            <button
+              type="button"
+              className="btn btn-ghost logout-btn"
+              onClick={() => void signOut()}
+            >
               {t('nav.logout')}
             </button>
           </div>
@@ -83,6 +92,7 @@ export function Layout() {
           <Outlet />
         )}
       </main>
+      <TabBar />
     </div>
   );
 }

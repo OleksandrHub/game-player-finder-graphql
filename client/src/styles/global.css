@@ -112,3 +112,129 @@ a {
   margin: 0;
   font-size: 30px;
 }
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    flex: 1;
+    min-width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar .nav,
+  .profile-name,
+  .logout-btn,
+  .register-btn {
+    display: none;
+  }
+
+  .header-user .btn {
+    height: 36px;
+    padding: 0 12px;
+  }
+
+  .profile-link {
+    height: 44px;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .content {
+    padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .page h1 {
+    font-size: 24px;
+  }
+
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: var(--nav);
+    backdrop-filter: var(--blur);
+    border-top: 1px solid var(--line);
+  }
+
+  [data-fx='low'] .tabbar {
+    background: var(--bg);
+  }
+
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 2px 4px;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 28px;
+    border-radius: 14px;
+    transition:
+      background 180ms var(--ease),
+      color 180ms var(--ease);
+  }
+
+  .tab-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tab.active {
+    color: var(--text);
+  }
+
+  .tab.active .tab-icon {
+    color: var(--glow);
+    background: color-mix(in srgb, var(--glow) 16%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--glow) 28%, transparent);
+  }
+
+  .tab.active .tab-label {
+    font-weight: 600;
+  }
+
+  .toasts {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+[data-theme='light'] .tab.active .tab-icon {
+  color: var(--accent-a);
+}

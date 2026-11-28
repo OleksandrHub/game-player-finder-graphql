@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { routes } from '@/app/routes';
 import { useTranslation } from 'react-i18next';
 import { describeError } from '@/api/describeError';
 import { useAuth } from '@/auth/AuthProvider';
@@ -8,7 +10,8 @@ import { Button, Card } from '@/components/ui';
 export function SecurityCard() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { logoutEverywhere } = useAuth();
+  const { logout, logoutEverywhere } = useAuth();
+  const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -38,7 +41,13 @@ export function SecurityCard() {
         </div>
       ) : (
         <div className="profile-actions">
-          <Button variant="secondary" onClick={() => setConfirming(true)}>
+          <Button
+            variant="secondary"
+            onClick={() => void logout().then(() => navigate(routes.home))}
+          >
+            {t('nav.logout')}
+          </Button>
+          <Button variant="ghost" onClick={() => setConfirming(true)}>
             {t('profile.logoutAll')}
           </Button>
         </div>
