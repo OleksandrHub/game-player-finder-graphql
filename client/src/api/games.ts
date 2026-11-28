@@ -14,6 +14,7 @@ export const GamesDocument = graphql(`
           id
           title
           type
+          coverUrl
           minPlayers
           maxPlayers
           platform

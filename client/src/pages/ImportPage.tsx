@@ -22,6 +22,7 @@ type PreviewRow = {
   input: string;
   title: string;
   type: 'BOARD' | 'VIDEO' | null;
+  coverUrl: string | null;
   interest: number | null;
   status: Status;
   message?: string;
@@ -133,6 +134,7 @@ export function ImportPage() {
             input: entry.title,
             title: game?.title ?? entry.title,
             type: game?.type ?? null,
+            coverUrl: game?.coverUrl ?? null,
             interest: entry.interest,
           };
           if (issues.length === 0) {
@@ -210,6 +212,7 @@ export function ImportPage() {
     updateRow(item.row, {
       title: game.title,
       type: game.type,
+      coverUrl: game.coverUrl ?? null,
       status:
         item.interest !== null && item.interest >= 1 && item.interest <= 5
           ? 'found'
@@ -389,7 +392,7 @@ export function ImportPage() {
                   <span className="preview-index">{item.row}</span>
                   <span className="preview-thumb">
                     {item.type ? (
-                      <GameCover title={item.title} type={item.type} />
+                      <GameCover title={item.title} type={item.type} src={item.coverUrl} />
                     ) : (
                       <span className="preview-blank" />
                     )}

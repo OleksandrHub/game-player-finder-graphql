@@ -16,6 +16,7 @@ export const ProfileDocument = graphql(`
           id
           title
           type
+          coverUrl
         }
       }
     }

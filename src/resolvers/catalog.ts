@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { badInput, checkId, requireUser, translateMongoError } from '../errors.js';
 import type { Resolvers } from '../generated/graphql.js';
+import { coverUrl } from '../covers.js';
 import { GameModel, GenreModel } from '../models/index.js';
 import {
   cursorObjectId,
@@ -98,6 +99,7 @@ export const catalogResolvers: Resolvers = {
   },
   Game: {
     id: (game) => game._id.toString(),
+    coverUrl: (game) => coverUrl(game.cover),
     genres: async (game, _args, context) => {
       const genres = await context.loaders.genreById.loadMany(
         game.genres.map((id) => id.toString()),

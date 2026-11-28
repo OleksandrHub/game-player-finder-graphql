@@ -79,7 +79,11 @@ export function GuestHome() {
               ))
             : (data?.popularGames ?? []).map((item) => (
                 <Card key={item.game.id} interactive className="game-card">
-                  <GameCover title={item.game.title} type={item.game.type} />
+                  <GameCover
+                    title={item.game.title}
+                    type={item.game.type}
+                    src={item.game.coverUrl}
+                  />
                   <div className="game-card-body">
                     <h3 className="game-title">
                       <Link

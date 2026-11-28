@@ -107,7 +107,11 @@ export function PlayerPage() {
               {games.map((item) => (
                 <li key={item.id} className="shared-item">
                   <div className="shared-thumb">
-                    <GameCover title={item.game.title} type={item.game.type} />
+                    <GameCover
+                      title={item.game.title}
+                      type={item.game.type}
+                      src={item.game.coverUrl}
+                    />
                   </div>
                   <Link
                     className="pref-title"

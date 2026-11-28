@@ -58,7 +58,11 @@ export function SessionPage() {
     content = (
       <div className="session-detail">
         <Card className="session-hero">
-          <GameCover title={session.game.title} type={session.game.type} />
+          <GameCover
+            title={session.game.title}
+            type={session.game.type}
+            src={session.game.coverUrl}
+          />
           <div className="session-hero-body">
             <h1>{session.title}</h1>
             <p className="game-meta">

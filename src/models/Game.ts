@@ -21,6 +21,7 @@ const gameSchema = new Schema(
     },
     platform: { type: String, trim: true, maxlength: 40 },
     complexity: { type: Number, min: 1, max: 5 },
+    cover: { type: String, trim: true, maxlength: 200 },
   },
   { timestamps: true },
 );

@@ -378,3 +378,8 @@
     right: 14px;
   }
 }
+
+.game-cover-img {
+  object-fit: cover;
+  background: var(--chip);
+}

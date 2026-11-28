@@ -15,6 +15,7 @@ export const SessionCardFragment = graphql(`
       id
       title
       type
+      coverUrl
     }
     organizer {
       id
@@ -71,6 +72,7 @@ export const GameOptionsDocument = graphql(`
           id
           title
           type
+          coverUrl
           minPlayers
           maxPlayers
         }

@@ -58,7 +58,7 @@ export function WhyRecommended({ playerId, playerLevels }: WhyRecommendedProps) 
         {match.sharedGames.map((game) => (
           <li key={game.id} className="shared-item">
             <div className="shared-thumb">
-              <GameCover title={game.title} type={game.type} />
+              <GameCover title={game.title} type={game.type} src={game.coverUrl} />
             </div>
             <span className="shared-title">{game.title}</span>
             <span className="shared-levels">

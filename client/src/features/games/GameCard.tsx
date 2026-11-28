@@ -10,6 +10,7 @@ export type GameCardData = {
   id: string;
   title: string;
   type: 'BOARD' | 'VIDEO';
+  coverUrl?: string | null;
   minPlayers: number;
   maxPlayers: number;
   platform?: string | null;
@@ -40,7 +41,7 @@ export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
 
   return (
     <Card interactive className="game-card tilt" aria-busy={busy || undefined} {...tilt}>
-      <GameCover title={game.title} type={game.type} />
+      <GameCover title={game.title} type={game.type} src={game.coverUrl} />
       <div className="game-card-body">
         <h2 className="game-title">{game.title}</h2>
         <p className="game-meta">

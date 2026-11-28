@@ -15,6 +15,7 @@ export const PlayerDocument = graphql(`
           id
           title
           type
+          coverUrl
         }
       }
       organizedSessions {
@@ -35,6 +36,7 @@ export const SimilarPlayersDocument = graphql(`
         id
         title
         type
+        coverUrl
       }
     }
   }

@@ -8,7 +8,7 @@ import { usePreferences } from '@/features/games/usePreferences';
 export type PreferenceItem = {
   id: string;
   interestLevel: number;
-  game: { id: string; title: string; type: 'BOARD' | 'VIDEO' };
+  game: { id: string; title: string; type: 'BOARD' | 'VIDEO'; coverUrl?: string | null };
 };
 
 type PreferenceListProps = { items: ReadonlyArray<PreferenceItem> };
@@ -46,7 +46,7 @@ export function PreferenceList({ items }: PreferenceListProps) {
               aria-busy={pending.has(item.game.id) || undefined}
             >
               <div className="pref-thumb">
-                <GameCover title={item.game.title} type={item.game.type} />
+                <GameCover title={item.game.title} type={item.game.type} src={item.game.coverUrl} />
               </div>
               <div className="pref-info">
                 <Link

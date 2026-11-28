@@ -32,6 +32,7 @@ export const GuestHomeDocument = graphql(`
         id
         title
         type
+        coverUrl
         genres {
           id
           name

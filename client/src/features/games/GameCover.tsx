@@ -1,7 +1,7 @@
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { hashString, seededRandom } from '@/lib/hash';
 
-type GameCoverProps = { title: string; type: 'BOARD' | 'VIDEO' };
+type GameCoverProps = { title: string; type: 'BOARD' | 'VIDEO'; src?: string | null };
 
 type Shape = { key: string; node: ReactNode };
 
@@ -107,8 +107,9 @@ function buildShapes(seed: number, type: 'BOARD' | 'VIDEO'): Shape[] {
   return shapes;
 }
 
-export function GameCover({ title, type }: GameCoverProps) {
+export function GameCover({ title, type, src }: GameCoverProps) {
   const gradientId = useId();
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const { from, to, shapes } = useMemo(() => {
     const seed = hashString(`${type}:${title}`);
     const hue = seed % 360;
@@ -119,6 +120,19 @@ export function GameCover({ title, type }: GameCoverProps) {
       shapes: buildShapes(seed, type),
     };
   }, [title, type]);
+
+  if (src && failedSrc !== src) {
+    return (
+      <img
+        className="game-cover game-cover-img"
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailedSrc(src)}
+      />
+    );
+  }
 
   return (
     <svg

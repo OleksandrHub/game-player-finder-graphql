@@ -38,6 +38,8 @@ type Game {
   maxPlayers: Int!
   platform: String
   complexity: Float
+  "Шлях до обкладинки на сервері (/covers/<файл>), null якщо файлу немає"
+  coverUrl: String
   "Середня оцінка з відгуків, null якщо відгуків ще немає"
   averageRating: Float
   reviews: [Review!]!

@@ -25,7 +25,11 @@ export function SessionCard({ session, busy, onJoin, match }: SessionCardProps) 
   return (
     <Card interactive className="session-card" aria-busy={busy || undefined}>
       <div className="session-thumb">
-        <GameCover title={session.game.title} type={session.game.type} />
+        <GameCover
+          title={session.game.title}
+          type={session.game.type}
+          src={session.game.coverUrl}
+        />
       </div>
       <div className="session-main">
         <h2 className="session-title">
