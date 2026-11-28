@@ -1,0 +1,131 @@
+.player-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.player-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.player-head-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.player-head-body h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.player-head .profile-meta {
+  margin: 0;
+}
+
+.avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.block-title {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.player-sessions .block-title {
+  margin-bottom: 12px;
+}
+
+.why-score {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.why-percent {
+  font-family: var(--font-head);
+  font-size: 44px;
+  font-weight: 700;
+  background: var(--accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.why-bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.why-bar .profile-meta {
+  margin: 0;
+}
+
+.why-subtitle {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.shared-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shared-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  background: var(--chip);
+  border-radius: var(--radius-sm);
+}
+
+.shared-thumb .game-cover {
+  height: 36px;
+  border-radius: 6px;
+}
+
+.shared-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shared-levels {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .why-score {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .shared-item {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .shared-levels {
+    grid-column: 2;
+  }
+}

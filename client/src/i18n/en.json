@@ -116,6 +116,22 @@
       "maxPlayers": "This game needs {{min}} to {{max}} players"
     }
   },
+  "players": {
+    "back": "Back to the game catalog",
+    "since": "On the service since {{date}}",
+    "itsYou": "This is your profile",
+    "whyTitle": "Why recommended",
+    "whyNone": "No shared games yet. Mark more games in the catalog and the service will calculate the similarity.",
+    "similarity": "Preference similarity",
+    "whyText": "Preference similarity {{percent}}: the more shared games and the closer the interest level, the higher the match.",
+    "sharedTitle": "Shared games ({{total}})",
+    "levels": "You: {{mine}} · player: {{theirs}}",
+    "level": "Interest {{value}} of 5",
+    "gamesTitle": "Player's games ({{total}})",
+    "gamesEmpty": "The player hasn't marked any games yet.",
+    "sessionsTitle": "Player's upcoming sessions",
+    "sessionsEmpty": "No upcoming sessions."
+  },
   "theme": {
     "label": "Theme",
     "dark": "Dark",

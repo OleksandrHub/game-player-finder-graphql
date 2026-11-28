@@ -6,6 +6,7 @@ import { Layout } from '@/components/Layout';
 import { Page } from '@/components/Page';
 import { GamesPage } from '@/pages/GamesPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { PlayerPage } from '@/pages/PlayerPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SessionNewPage } from '@/pages/SessionNewPage';
 import { SessionPage } from '@/pages/SessionPage';
@@ -24,7 +25,7 @@ export function App() {
           <Route path={routes.sessions} element={<SessionsPage />} />
           <Route path={routes.sessionNew} element={<SessionNewPage />} />
           <Route path={routes.session} element={<SessionPage />} />
-          <Route path={routes.player} element={<Page title={t('pages.player')} />} />
+          <Route path={routes.player} element={<PlayerPage />} />
           <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
           <Route path={routes.import} element={<Page title={t('pages.import')} />} />
           <Route path={routes.profile} element={<ProfilePage />} />
