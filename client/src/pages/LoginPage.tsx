@@ -140,7 +140,7 @@ export function LoginPage() {
               <TextField
                 label={t('auth.nickname')}
                 hint={t('auth.nicknameHint')}
-                autoComplete="username"
+                autoComplete="off"
                 value={fields.nickname}
                 onChange={update('nickname')}
                 error={errors.nickname}
@@ -168,7 +168,7 @@ export function LoginPage() {
               <>
                 <TextField
                   label={t('auth.city')}
-                  autoComplete="address-level2"
+                  autoComplete="off"
                   value={fields.city}
                   onChange={update('city')}
                 />

@@ -64,7 +64,7 @@
 .card {
   padding: 20px;
   background: var(--card-bg);
-  backdrop-filter: blur(14px);
+  backdrop-filter: var(--blur);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--card-shadow);

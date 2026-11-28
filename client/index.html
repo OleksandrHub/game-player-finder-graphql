@@ -11,6 +11,7 @@
           var light = window.matchMedia('(prefers-color-scheme: light)').matches;
           var root = document.documentElement;
           root.dataset.theme = mode === 'system' ? (light ? 'light' : 'dark') : mode;
+          root.dataset.fx = localStorage.getItem('gpf.fx') || 'auto';
           root.dataset.accent = localStorage.getItem('gpf.accent') || 'cyan';
         } catch (e) {}
       })();

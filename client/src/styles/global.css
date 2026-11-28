@@ -16,7 +16,6 @@ body {
   background:
     radial-gradient(900px 500px at 12% -8%, var(--bg-glow-1), transparent 60%),
     radial-gradient(800px 520px at 100% 100%, var(--bg-glow-2), transparent 60%), var(--bg);
-  background-attachment: fixed;
   transition:
     background-color 250ms ease,
     color 250ms ease;
@@ -50,7 +49,7 @@ a {
   min-height: 64px;
   padding: 0 32px;
   background: var(--nav);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--blur);
   border-bottom: 1px solid var(--line);
 }
 
