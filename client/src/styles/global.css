@@ -8,6 +8,7 @@
 @import './sessions.css';
 @import './players.css';
 @import './home.css';
+@import './analytics.css';
 @import './effects.css';
 
 * {

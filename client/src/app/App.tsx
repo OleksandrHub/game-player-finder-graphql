@@ -4,6 +4,7 @@ import { routes } from '@/app/routes';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { Layout } from '@/components/Layout';
 import { Page } from '@/components/Page';
+import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { GamesPage } from '@/pages/GamesPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -25,7 +26,7 @@ export function App() {
         <Route path={routes.sessions} element={<SessionsPage />} />
         <Route path={routes.session} element={<SessionPage />} />
         <Route path={routes.player} element={<PlayerPage />} />
-        <Route path={routes.analytics} element={<Page title={t('pages.analytics')} />} />
+        <Route path={routes.analytics} element={<AnalyticsPage />} />
         <Route path={routes.uiKit} element={<UiKit />} />
         <Route element={<RequireAuth />}>
           <Route path={routes.sessionNew} element={<SessionNewPage />} />
