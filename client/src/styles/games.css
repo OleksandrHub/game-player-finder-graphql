@@ -1,0 +1,131 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.filters-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.filters-search .field {
+  width: 100%;
+}
+
+.filters-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filters-caption {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.filters .field-select {
+  min-width: 150px;
+  padding-right: 8px;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  transition: opacity 180ms var(--ease);
+}
+
+.games-results.is-refreshing .games-grid {
+  opacity: 0.55;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+
+.game-cover {
+  display: block;
+  width: 100%;
+  height: 120px;
+  border-radius: var(--radius-sm);
+}
+
+.game-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.game-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.game-interest {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.game-interest-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.game-card[aria-busy='true'] .scale {
+  opacity: 0.7;
+}
+
+.games-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.games-count {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.empty-state h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+}

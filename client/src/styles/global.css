@@ -3,6 +3,7 @@
 @import './tokens.css';
 @import './components.css';
 @import './auth.css';
+@import './games.css';
 
 * {
   box-sizing: border-box;

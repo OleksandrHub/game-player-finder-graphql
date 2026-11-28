@@ -7,3 +7,4 @@ export { Segmented } from './Segmented';
 export { TextField } from './TextField';
 export { ErrorState } from './ErrorState';
 export { Skeleton } from './Skeleton';
+export { SelectField } from './SelectField';

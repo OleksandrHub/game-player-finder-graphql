@@ -1,0 +1,74 @@
+import { useTranslation } from 'react-i18next';
+import { Card, Chip, InterestScale } from '@/components/ui';
+import { formatNumber } from '@/lib/format';
+import { GameCover } from './GameCover';
+
+export type GameCardData = {
+  id: string;
+  title: string;
+  type: 'BOARD' | 'VIDEO';
+  minPlayers: number;
+  maxPlayers: number;
+  platform?: string | null;
+  complexity?: number | null;
+  averageRating?: number | null;
+  genres: ReadonlyArray<{ id: string; name: string }>;
+};
+
+type GameCardProps = {
+  game: GameCardData;
+  level: number | null;
+  busy: boolean;
+  onChoose: (level: number) => void;
+};
+
+const MAX_GENRES = 3;
+
+export function GameCard({ game, level, busy, onChoose }: GameCardProps) {
+  const { t, i18n } = useTranslation();
+  const range =
+    game.minPlayers === game.maxPlayers
+      ? String(game.minPlayers)
+      : `${game.minPlayers}–${game.maxPlayers}`;
+  const visibleGenres = game.genres.slice(0, MAX_GENRES);
+
+  return (
+    <Card interactive className="game-card" aria-busy={busy || undefined}>
+      <GameCover title={game.title} type={game.type} />
+      <div className="game-card-body">
+        <h2 className="game-title">{game.title}</h2>
+        <p className="game-meta">
+          <span>{t(game.type === 'BOARD' ? 'games.typeBoard' : 'games.typeVideo')}</span>
+          <span>{t('games.players', { range })}</span>
+          {game.platform ? <span>{game.platform}</span> : null}
+        </p>
+        <p className="game-meta">
+          {game.complexity != null ? (
+            <span>
+              {t('games.complexity', { value: formatNumber(game.complexity, i18n.language) })}
+            </span>
+          ) : null}
+          <span>
+            {game.averageRating != null
+              ? t('games.rating', { value: formatNumber(game.averageRating, i18n.language) })
+              : t('games.noRating')}
+          </span>
+        </p>
+        <div className="game-genres">
+          {visibleGenres.map((genre) => (
+            <Chip key={genre.id}>{genre.name}</Chip>
+          ))}
+        </div>
+        <div className="game-interest">
+          <span className="game-interest-label">{t('games.interest')}</span>
+          <InterestScale
+            size="sm"
+            value={level}
+            onChange={onChoose}
+            label={t('games.interestFor', { title: game.title })}
+          />
+        </div>
+      </div>
+    </Card>
+  );
+}
