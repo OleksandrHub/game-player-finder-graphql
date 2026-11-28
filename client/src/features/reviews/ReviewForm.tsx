@@ -2,12 +2,13 @@ import { useMutation } from '@apollo/client/react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describeError } from '@/api/describeError';
-import { AddReviewDocument } from '@/api/reviews';
+import { AddReviewDocument, UpdateReviewDocument } from '@/api/reviews';
 import { useToast } from '@/components/ToastProvider';
 import { Button, StarInput } from '@/components/ui';
 
 type ReviewFormProps = {
   gameId: string;
+  review?: { id: string; rating: number; text?: string | null };
   sessionId?: string;
   onDone?: () => void;
   compact?: boolean;
@@ -15,15 +16,25 @@ type ReviewFormProps = {
 
 const MAX_TEXT = 1000;
 
-export function ReviewForm({ gameId, sessionId, onDone, compact = false }: ReviewFormProps) {
+export function ReviewForm({
+  gameId,
+  review,
+  sessionId,
+  onDone,
+  compact = false,
+}: ReviewFormProps) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [rating, setRating] = useState<number | null>(null);
-  const [text, setText] = useState('');
+  const [rating, setRating] = useState<number | null>(review?.rating ?? null);
+  const [text, setText] = useState(review?.text ?? '');
   const [error, setError] = useState<string | null>(null);
-  const [addReview, { loading }] = useMutation(AddReviewDocument, {
+  const [addReview, { loading: adding }] = useMutation(AddReviewDocument, {
     refetchQueries: 'active',
   });
+  const [updateReview, { loading: updating }] = useMutation(UpdateReviewDocument, {
+    refetchQueries: 'active',
+  });
+  const loading = adding || updating;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -32,11 +43,15 @@ export function ReviewForm({ gameId, sessionId, onDone, compact = false }: Revie
       return;
     }
     try {
-      await addReview({
-        variables: {
-          input: { gameId, sessionId, rating, text: text.trim() || undefined },
-        },
-      });
+      if (review) {
+        await updateReview({ variables: { id: review.id, input: { rating, text: text.trim() } } });
+      } else {
+        await addReview({
+          variables: {
+            input: { gameId, sessionId, rating, text: text.trim() || undefined },
+          },
+        });
+      }
       toast.success(t('reviews.saved'));
       onDone?.();
     } catch (caught) {
@@ -74,7 +89,7 @@ export function ReviewForm({ gameId, sessionId, onDone, compact = false }: Revie
       </label>
       <div className="profile-actions">
         <Button type="submit" disabled={loading}>
-          {loading ? t('auth.submitting') : t('reviews.submit')}
+          {loading ? t('auth.submitting') : review ? t('reviews.saveEdit') : t('reviews.submit')}
         </Button>
         {onDone ? (
           <Button variant="ghost" onClick={onDone} disabled={loading}>

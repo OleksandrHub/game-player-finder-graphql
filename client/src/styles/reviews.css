@@ -227,3 +227,96 @@
     font-size: 26px;
   }
 }
+
+.review-own-item {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent);
+}
+
+.review-you {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--link);
+  text-transform: uppercase;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.game-stats div {
+  min-width: 120px;
+  padding: 8px 12px;
+  background: var(--chip);
+  border-radius: var(--radius-sm);
+}
+
+.game-stats dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.game-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.game-past-title {
+  margin-top: 8px;
+}
+
+.past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.past-item:hover {
+  background: var(--chip);
+}
+
+.past-name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.past-name small,
+.past-meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.player-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -24,3 +24,17 @@ export const AddReviewDocument = graphql(`
     }
   }
 `);
+
+export const UpdateReviewDocument = graphql(`
+  mutation UpdateReview($id: ID!, $input: UpdateReviewInput!) {
+    updateReview(id: $id, input: $input) {
+      ...ReviewItem
+    }
+  }
+`);
+
+export const DeleteReviewDocument = graphql(`
+  mutation DeleteReview($id: ID!) {
+    deleteReview(id: $id)
+  }
+`);

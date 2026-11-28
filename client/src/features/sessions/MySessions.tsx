@@ -70,7 +70,14 @@ export function MySessions({ mode }: MySessionsProps) {
         const review = reviewBySession.get(session.id);
         const footer =
           mode === 'past' ? (
-            review ? (
+            review && openReview === session.id ? (
+              <ReviewForm
+                compact
+                gameId={session.game.id}
+                review={review}
+                onDone={() => setOpenReview(null)}
+              />
+            ) : review ? (
               <div className="session-review-done">
                 <span>{t('reviews.yours')}</span>
                 <Stars
@@ -78,6 +85,13 @@ export function MySessions({ mode }: MySessionsProps) {
                   label={t('reviews.ratingLabel', { value: review.rating })}
                 />
                 {review.text ? <q>{review.text}</q> : null}
+                <Button
+                  variant="ghost"
+                  className="btn-sm"
+                  onClick={() => setOpenReview(session.id)}
+                >
+                  {t('reviews.edit')}
+                </Button>
               </div>
             ) : openReview === session.id ? (
               <ReviewForm

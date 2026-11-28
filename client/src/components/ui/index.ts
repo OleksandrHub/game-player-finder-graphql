@@ -11,3 +11,4 @@ export { SelectField } from './SelectField';
 export { MultiSelectField } from './MultiSelectField';
 export { RangeField } from './RangeField';
 export { StarInput, Stars } from './Stars';
+export { CityField } from './CityField';

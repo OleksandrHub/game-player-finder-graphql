@@ -19,6 +19,7 @@ import {
   cursorObjectId,
   decodeCursor,
   encodeCursor,
+  escapeRegex,
   pageSize,
   toConnection,
 } from '../pagination.js';
@@ -64,8 +65,20 @@ export const sessionResolvers: Resolvers = {
       if (filter?.gameId) {
         conditions.push({ game: new Types.ObjectId(checkId(filter.gameId, 'gameId')) });
       }
+      if (filter?.gameIds?.length) {
+        conditions.push({
+          game: { $in: filter.gameIds.map((id) => new Types.ObjectId(checkId(id, 'gameIds'))) },
+        });
+      }
       if (filter?.city) {
         conditions.push({ city: filter.city });
+      }
+      if (filter?.cities?.length) {
+        conditions.push({
+          city: {
+            $in: filter.cities.map((name) => new RegExp(`^${escapeRegex(name.trim())}$`, 'i')),
+          },
+        });
       }
       if (filter?.upcomingOnly ?? true) {
         conditions.push({ startsAt: { $gte: new Date() } });

@@ -8,7 +8,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { LanguagesField } from '@/components/LanguagesField';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Button, Card, Segmented, TextField } from '@/components/ui';
+import { Button, Card, CityField, Segmented, TextField } from '@/components/ui';
 import { isWebGLAvailable } from '@/features/graph/webgl';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -181,11 +181,10 @@ export function LoginPage() {
             />
             {tab === 'register' ? (
               <>
-                <TextField
+                <CityField
                   label={t('auth.city')}
-                  autoComplete="off"
                   value={fields.city}
-                  onChange={update('city')}
+                  onChange={(value) => setFields((current) => ({ ...current, city: value }))}
                 />
                 <LanguagesField value={languages} onChange={setLanguages} />
               </>

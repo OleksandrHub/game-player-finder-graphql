@@ -12,6 +12,7 @@ import {
   Button,
   ButtonLink,
   Card,
+  CityField,
   ErrorState,
   Segmented,
   SelectField,
@@ -206,13 +207,12 @@ export function SessionNewPage() {
           />
         </div>
         {format === 'OFFLINE' ? (
-          <TextField
+          <CityField
             label={t('sessions.cityLabelRequired')}
-            autoComplete="off"
             value={city}
             error={errors.city}
-            onChange={(event) => {
-              setCity(event.target.value);
+            onChange={(value) => {
+              setCity(value);
               clear('city');
             }}
           />

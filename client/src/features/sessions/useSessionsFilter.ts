@@ -1,33 +1,37 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import type { SessionFilter } from '@/gql/graphql';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 export type FormatOption = 'ALL' | 'ONLINE' | 'OFFLINE';
 export type WhenOption = 'upcoming' | 'all';
 
-const CITY_DELAY = 350;
+function list(value: string | null): string[] {
+  return (value ?? '').split(',').filter(Boolean);
+}
 
 export function useSessionsFilter() {
   const [params, setParams] = useSearchParams();
-  const [cityText, setCityText] = useState(params.get('city') ?? '');
-  const debouncedCity = useDebouncedValue(cityText, CITY_DELAY);
 
   const rawFormat = params.get('format');
   const format: FormatOption =
     rawFormat === 'ONLINE' || rawFormat === 'OFFLINE' ? rawFormat : 'ALL';
   const when: WhenOption = params.get('when') === 'all' ? 'all' : 'upcoming';
-  const gameId = params.get('game') ?? '';
-  const city = (params.get('city') ?? '').trim();
+  const gamesParam = params.get('games') ?? params.get('game') ?? '';
+  const citiesParam = params.get('cities') ?? '';
+  const gameIds = useMemo(() => list(gamesParam), [gamesParam]);
+  const cities = useMemo(() => list(citiesParam), [citiesParam]);
 
-  const setParam = (key: string, value: string) => {
+  const update = (changes: Record<string, string>) => {
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (value) {
-          next.set(key, value);
-        } else {
-          next.delete(key);
+        next.delete('game');
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) {
+            next.set(key, value);
+          } else {
+            next.delete(key);
+          }
         }
         return next;
       },
@@ -35,46 +39,52 @@ export function useSessionsFilter() {
     );
   };
 
-  useEffect(() => {
-    const next = debouncedCity.trim();
-    if (next !== (params.get('city') ?? '')) {
-      setParam('city', next);
-    }
-  }, [debouncedCity]);
-
   const filter = useMemo<SessionFilter>(() => {
     const value: SessionFilter = {};
     if (format !== 'ALL') {
       value.format = format;
     }
-    if (gameId) {
-      value.gameId = gameId;
+    if (gameIds.length > 0) {
+      value.gameIds = gameIds;
     }
-    if (city) {
-      value.city = city;
+    if (cities.length > 0) {
+      value.cities = cities;
     }
     if (when === 'all') {
       value.upcomingOnly = false;
     }
     return value;
-  }, [format, gameId, city, when]);
+  }, [format, gameIds, cities, when]);
 
-  const isActive = Object.keys(filter).length > 0 || cityText.trim() !== '';
+  const activeCount =
+    (format !== 'ALL' ? 1 : 0) +
+    (gameIds.length > 0 ? 1 : 0) +
+    (cities.length > 0 ? 1 : 0) +
+    (when === 'all' ? 1 : 0);
 
   return {
     filter,
-    cityText,
-    setCityText,
     format,
-    setFormat: (value: FormatOption) => setParam('format', value === 'ALL' ? '' : value),
+    setFormat: (value: FormatOption) => update({ format: value === 'ALL' ? '' : value }),
     when,
-    setWhen: (value: WhenOption) => setParam('when', value === 'all' ? 'all' : ''),
-    gameId,
-    setGameId: (value: string) => setParam('game', value),
-    isActive,
-    reset: () => {
-      setCityText('');
-      setParams({}, { replace: true });
-    },
+    setWhen: (value: WhenOption) => update({ when: value === 'all' ? 'all' : '' }),
+    gameIds,
+    setGameIds: (value: string[]) => update({ games: value.join(',') }),
+    cities,
+    setCities: (value: string[]) => update({ cities: value.join(',') }),
+    activeCount,
+    isActive: activeCount > 0,
+    reset: () =>
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams();
+          const tab = previous.get('tab');
+          if (tab) {
+            next.set('tab', tab);
+          }
+          return next;
+        },
+        { replace: true },
+      ),
   };
 }

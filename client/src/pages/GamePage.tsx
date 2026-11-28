@@ -21,7 +21,7 @@ import { ReviewForm } from '@/features/reviews/ReviewForm';
 import { ReviewList } from '@/features/reviews/ReviewList';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
-import { formatNumber } from '@/lib/format';
+import { formatDateTime, formatNumber, isPast } from '@/lib/format';
 
 export function GamePage() {
   const { t, i18n } = useTranslation();
@@ -56,7 +56,11 @@ export function GamePage() {
     const myGameReview = game.reviews.find(
       (review) => review.author.id === user?.id && !review.session,
     );
-    const sessions = data.sessions.edges.map((edge) => edge.node);
+    const allSessions = data.sessions.edges.map((edge) => edge.node);
+    const sessions = allSessions.filter((session) => !isPast(session.startsAt)).slice(0, 4);
+    const pastSessions = allSessions.filter((session) => isPast(session.startsAt)).reverse();
+    const players = new Set(allSessions.flatMap((session) => session.participants.map((p) => p.id)))
+      .size;
 
     content = (
       <div className="game-page">
@@ -81,6 +85,20 @@ export function GamePage() {
                 <Chip key={genre.id}>{genre.name}</Chip>
               ))}
             </div>
+            <dl className="game-stats">
+              <div>
+                <dt>{t('games.statUpcoming')}</dt>
+                <dd>{allSessions.length - pastSessions.length}</dd>
+              </div>
+              <div>
+                <dt>{t('games.statPast')}</dt>
+                <dd>{pastSessions.length}</dd>
+              </div>
+              <div>
+                <dt>{t('games.statPlayers')}</dt>
+                <dd>{players}</dd>
+              </div>
+            </dl>
             <div className="game-rating">
               {game.averageRating != null ? (
                 <>
@@ -128,12 +146,12 @@ export function GamePage() {
                 <ReviewForm gameId={game.id} />
               </details>
             ) : null}
-            <ReviewList reviews={game.reviews} empty={t('reviews.gameEmpty')} />
+            <ReviewList reviews={game.reviews} gameId={game.id} empty={t('reviews.gameEmpty')} />
           </Card>
           <div className="player-sessions">
             <div className="page-head">
               <h2 className="block-title">{t('games.upcomingSessions')}</h2>
-              <Link className="back-link" to={`${routes.sessions}?game=${game.id}`}>
+              <Link className="back-link" to={`${routes.sessions}?games=${game.id}`}>
                 {t('guest.allSessions')} →
               </Link>
             </div>
@@ -155,6 +173,44 @@ export function GamePage() {
                   />
                 ))}
               </div>
+            )}
+            <h2 className="block-title game-past-title">
+              {t('games.pastSessions', { count: pastSessions.length })}
+            </h2>
+            {pastSessions.length === 0 ? (
+              <Card>
+                <p className="profile-meta">{t('games.noPastSessions')}</p>
+              </Card>
+            ) : (
+              <Card>
+                <ul className="past-list">
+                  {pastSessions.map((session) => {
+                    const count = game.reviews.filter(
+                      (review) => review.session?.id === session.id,
+                    ).length;
+                    return (
+                      <li key={session.id}>
+                        <Link className="past-item" to={`/sessions/${session.id}`}>
+                          <span className="past-name">
+                            {session.title}
+                            <small>
+                              {formatDateTime(session.startsAt, i18n.language)}
+                              {session.city ? ` · ${session.city}` : ''}
+                            </small>
+                          </span>
+                          <span className="past-meta">
+                            {t('sessions.participants', {
+                              current: session.participantsCount,
+                              max: session.maxPlayers,
+                            })}
+                            {count > 0 ? ` · ${t('reviews.count', { count })}` : ''}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
             )}
           </div>
         </div>

@@ -54,6 +54,39 @@ export const reviewResolvers: Resolvers = {
         throw translateMongoError(error);
       }
     },
+    updateReview: async (_parent, { id, input }, context) => {
+      const user = requireUser(context);
+      const review = await ReviewModel.findById(checkId(id, 'id'));
+      if (!review) {
+        throw notFound('Відгук');
+      }
+      if (!review.author.equals(user._id)) {
+        throw forbidden('Змінювати відгук може лише його автор');
+      }
+      if (input.rating != null) {
+        review.rating = input.rating;
+      }
+      if (input.text != null) {
+        review.text = input.text.trim() === '' ? undefined : input.text;
+      }
+      try {
+        return await review.save();
+      } catch (error) {
+        throw translateMongoError(error);
+      }
+    },
+    deleteReview: async (_parent, { id }, context) => {
+      const user = requireUser(context);
+      const review = await ReviewModel.findById(checkId(id, 'id'));
+      if (!review) {
+        throw notFound('Відгук');
+      }
+      if (!review.author.equals(user._id)) {
+        throw forbidden('Видалити відгук може лише його автор');
+      }
+      await review.deleteOne();
+      return true;
+    },
   },
   Review: {
     id: (review) => review._id.toString(),

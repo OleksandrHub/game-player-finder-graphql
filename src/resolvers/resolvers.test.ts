@@ -291,6 +291,22 @@ describe('сесії та участь', () => {
     ).toBeNull();
   });
 
+  it('фільтрує сесії за кількома іграми та містами', async () => {
+    const query = `query ($f: SessionFilter) { sessions(filter: $f) { edges { node { title } } } }`;
+    const games = await execute(server, query, {
+      f: { gameIds: [await gameId('Catan'), await gameId('Dota 2')] },
+    });
+    expect(games.data!.sessions.edges.map((e: any) => e.node.title).sort()).toEqual([
+      'Вечір Катану',
+      'Рейтингові катки в Dota 2',
+    ]);
+    const cities = await execute(server, query, { f: { cities: ['київ', 'Тернопіль'] } });
+    const titles = cities.data!.sessions.edges.map((e: any) => e.node.title);
+    expect(titles).toContain('Codenames для компанії');
+    expect(titles).toContain('Вечір Катану');
+    expect(titles).not.toContain('Рейтингові катки в Dota 2');
+  });
+
   it('фільтрує сесії та пагінує за часом початку', async () => {
     const query = `query ($f: SessionFilter, $first: Int, $after: String) {
       sessions(filter: $f, first: $first, after: $after) { totalCount pageInfo { hasNextPage endCursor } edges { node { title startsAt } } }
@@ -347,6 +363,35 @@ describe('відгуки', () => {
     expect(code(await execute(server, ADD, { i: { gameId: game, rating: 3 } }))).toBe(
       'UNAUTHENTICATED',
     );
+  });
+
+  it('дозволяє автору змінити й видалити власний відгук', async () => {
+    const game = await gameId('Pandemic');
+    const olena = await tokenOf('olena');
+    const created = await execute(
+      server,
+      `mutation ($i: AddReviewInput!) { addReview(input: $i) { id } }`,
+      { i: { gameId: game, rating: 3, text: 'Так собі' } },
+      olena,
+    );
+    const id = created.data!.addReview.id as string;
+    const UPDATE = `mutation ($id: ID!, $i: UpdateReviewInput!) { updateReview(id: $id, input: $i) { rating text game { averageRating } } }`;
+    const updated = await execute(server, UPDATE, { id, i: { rating: 5, text: '' } }, olena);
+    expect(updated.data!.updateReview).toEqual({
+      rating: 5,
+      text: null,
+      game: { averageRating: 5 },
+    });
+    expect(
+      code(await execute(server, UPDATE, { id, i: { rating: 1 } }, await tokenOf('marta'))),
+    ).toBe('FORBIDDEN');
+    expect(code(await execute(server, UPDATE, { id, i: { rating: 8 } }, olena))).toBe(
+      'BAD_USER_INPUT',
+    );
+    const DELETE = `mutation ($id: ID!) { deleteReview(id: $id) }`;
+    expect(code(await execute(server, DELETE, { id }, await tokenOf('taras')))).toBe('FORBIDDEN');
+    expect((await execute(server, DELETE, { id }, olena)).data!.deleteReview).toBe(true);
+    expect(code(await execute(server, DELETE, { id }, olena))).toBe('NOT_FOUND');
   });
 
   it('вимагає участі в завершеній сесії тієї самої гри', async () => {

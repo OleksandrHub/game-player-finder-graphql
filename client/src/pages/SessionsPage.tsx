@@ -46,7 +46,18 @@ export function SessionsPage() {
   const tab: Tab =
     status === 'authenticated' && (rawTab === 'mine' || rawTab === 'past') ? rawTab : 'all';
   const setTab = (value: Tab) =>
-    setParams(value === 'all' ? {} : { tab: value }, { replace: true });
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value === 'all') {
+          next.delete('tab');
+        } else {
+          next.set('tab', value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
   const actions = useSessionActions();
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -148,10 +159,11 @@ export function SessionsPage() {
           onFormat={filters.setFormat}
           when={filters.when}
           onWhen={filters.setWhen}
-          gameId={filters.gameId}
-          onGame={filters.setGameId}
-          cityText={filters.cityText}
-          onCity={filters.setCityText}
+          gameIds={filters.gameIds}
+          onGames={filters.setGameIds}
+          cities={filters.cities}
+          onCities={filters.setCities}
+          activeCount={filters.activeCount}
           isActive={filters.isActive}
           onReset={filters.reset}
         />

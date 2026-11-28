@@ -6,7 +6,7 @@ import { describeError } from '@/api/describeError';
 import { useAuth } from '@/auth/AuthProvider';
 import { LanguagesField } from '@/components/LanguagesField';
 import { useToast } from '@/components/ToastProvider';
-import { Button, Card, TextField } from '@/components/ui';
+import { Button, Card, CityField, TextField } from '@/components/ui';
 
 type ProfileFormProps = {
   user: { nickname: string; email?: string | null; city?: string | null; languages: string[] };
@@ -88,12 +88,7 @@ export function ProfileForm({ user, createdAt }: ProfileFormProps) {
           }}
         />
         <TextField label={t('auth.email')} value={user.email ?? ''} readOnly disabled />
-        <TextField
-          label={t('auth.city')}
-          autoComplete="off"
-          value={city}
-          onChange={(event) => setCity(event.target.value)}
-        />
+        <CityField label={t('auth.city')} value={city} onChange={setCity} />
         <LanguagesField
           value={languages}
           error={errors.languages}

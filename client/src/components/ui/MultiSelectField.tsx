@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
 
@@ -10,6 +10,8 @@ type MultiSelectFieldProps = {
   value: ReadonlyArray<string>;
   onChange: (value: string[]) => void;
   placeholder: string;
+  searchable?: boolean;
+  error?: string;
 };
 
 export function MultiSelectField({
@@ -18,17 +20,32 @@ export function MultiSelectField({
   value,
   onChange,
   placeholder,
+  searchable = false,
+  error,
 }: MultiSelectFieldProps) {
   const { t } = useTranslation();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [query, setQuery] = useState('');
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return needle
+      ? options.filter((option) => option.label.toLowerCase().includes(needle))
+      : options;
+  }, [options, query]);
 
   useEffect(() => {
     if (!open) {
+      setQuery('');
       return;
+    }
+    if (searchable) {
+      search.current?.focus();
     }
     const close = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) {
@@ -37,10 +54,12 @@ export function MultiSelectField({
     };
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
-  }, [open]);
+  }, [open, searchable]);
+
+  useEffect(() => setActive(0), [query]);
 
   const toggle = (index: number) => {
-    const option = options[index];
+    const option = visible[index];
     if (!option) {
       return;
     }
@@ -49,6 +68,11 @@ export function MultiSelectField({
         ? value.filter((item) => item !== option.value)
         : [...value, option.value],
     );
+  };
+
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
   };
 
   const selectedLabels = options
@@ -61,12 +85,12 @@ export function MultiSelectField({
         ? selectedLabels.join(', ')
         : t('common.selected', { count: selectedLabels.length });
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
         if (open) {
-          setActive((index) => Math.min(options.length - 1, index + 1));
+          setActive((index) => Math.min(visible.length - 1, index + 1));
         } else {
           setOpen(true);
         }
@@ -76,7 +100,17 @@ export function MultiSelectField({
         setActive((index) => Math.max(0, index - 1));
         return;
       case 'Enter':
+        event.preventDefault();
+        if (open) {
+          toggle(active);
+        } else {
+          setOpen(true);
+        }
+        return;
       case ' ':
+        if (event.currentTarget === search.current) {
+          return;
+        }
         event.preventDefault();
         if (open) {
           toggle(active);
@@ -87,7 +121,7 @@ export function MultiSelectField({
       case 'Escape':
         if (open) {
           event.preventDefault();
-          setOpen(false);
+          close();
         }
         return;
       case 'Tab':
@@ -107,7 +141,8 @@ export function MultiSelectField({
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-labelledby={`${id}-label`}
-        aria-activedescendant={open ? `${id}-option-${active}` : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-activedescendant={open && !searchable ? `${id}-option-${active}` : undefined}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={handleKeyDown}
       >
@@ -118,48 +153,76 @@ export function MultiSelectField({
         <span className="select-arrow" aria-hidden="true" />
       </button>
       {open ? (
-        <ul
-          id={`${id}-list`}
-          role="listbox"
-          aria-multiselectable="true"
-          aria-labelledby={`${id}-label`}
-          className="select-list"
-        >
-          {options.map((option, index) => {
-            const checked = value.includes(option.value);
-            return (
-              <li
-                key={option.value}
-                id={`${id}-option-${index}`}
-                role="option"
-                aria-selected={checked}
-                className={cx('select-option', 'select-check', index === active && 'is-active')}
-                onPointerEnter={() => setActive(index)}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => toggle(index)}
-              >
-                <span className="check-box" aria-hidden="true" />
-                {option.label}
+        <div className="select-list select-list-multi">
+          {searchable ? (
+            <input
+              ref={search}
+              type="search"
+              className="field-input select-search"
+              placeholder={t('common.search')}
+              aria-label={t('common.search')}
+              aria-controls={`${id}-list`}
+              aria-activedescendant={visible.length > 0 ? `${id}-option-${active}` : undefined}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+          ) : null}
+          <ul
+            id={`${id}-list`}
+            role="listbox"
+            aria-multiselectable="true"
+            aria-labelledby={`${id}-label`}
+            className="select-options"
+          >
+            {visible.length === 0 ? (
+              <li className="select-empty" role="presentation">
+                {t('common.nothingFound')}
               </li>
-            );
-          })}
+            ) : null}
+            {visible.map((option, index) => {
+              const checked = value.includes(option.value);
+              return (
+                <li
+                  key={option.value}
+                  id={`${id}-option-${index}`}
+                  role="option"
+                  aria-selected={checked}
+                  data-index={index}
+                  className={cx('select-option', 'select-check', index === active && 'is-active')}
+                  onPointerEnter={() => setActive(index)}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => toggle(index)}
+                >
+                  <span className="check-box" aria-hidden="true" />
+                  {option.label}
+                </li>
+              );
+            })}
+          </ul>
           {value.length > 0 ? (
-            <li className="select-footer" role="presentation">
+            <div className="select-footer">
               <button
                 type="button"
                 className="chart-more"
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  onChange([]);
-                  button.current?.focus();
-                }}
+                onClick={() => onChange([])}
               >
                 {t('common.clear')}
               </button>
-            </li>
+              <button
+                type="button"
+                className="chart-more"
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={close}
+              >
+                {t('common.done')}
+              </button>
+            </div>
           ) : null}
-        </ul>
+        </div>
       ) : null}
+      {error ? <span className="field-error">{error}</span> : null}
     </div>
   );
 }

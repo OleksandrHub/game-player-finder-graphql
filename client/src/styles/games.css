@@ -383,3 +383,87 @@
   object-fit: cover;
   background: var(--chip);
 }
+
+.game-card .game-interest,
+.game-card .game-genres {
+  position: relative;
+  z-index: 1;
+}
+
+.game-card {
+  cursor: pointer;
+}
+
+.select-list.select-list-multi {
+  display: flex;
+  flex-direction: column;
+  max-height: 340px;
+  overflow: hidden;
+}
+
+.select-search {
+  flex: none;
+  height: 38px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.select-options {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.select-empty {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.select-footer {
+  display: flex;
+  justify-content: space-between;
+}
+
+.session-filters {
+  align-items: flex-end;
+}
+
+.session-filters .filters-more {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(180px, 1fr) minmax(180px, 1fr) auto auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.session-filters .select-button {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .session-filters .filters-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session-filters .filters-reset {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 768px) {
+  .session-filters .filters-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .session-filters .filters-more {
+    display: none;
+  }
+
+  .session-filters.filters-expanded .filters-more {
+    display: flex;
+  }
+}

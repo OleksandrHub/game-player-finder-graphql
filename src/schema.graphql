@@ -153,7 +153,11 @@ input GameFilter {
 input SessionFilter {
   format: SessionFormat
   gameId: ID
+  "Сесії будь-якої з вказаних ігор"
+  gameIds: [ID!]
   city: String
+  "Сесії в будь-якому з вказаних міст, без урахування регістру"
+  cities: [String!]
   upcomingOnly: Boolean = true
 }
 
@@ -252,6 +256,12 @@ input AddReviewInput {
   text: String
 }
 
+input UpdateReviewInput {
+  rating: Int
+  "Порожній рядок видаляє коментар"
+  text: String
+}
+
 type Query {
   health: String!
   me: User
@@ -294,4 +304,8 @@ type Mutation {
   joinSession(id: ID!): GameSession!
   leaveSession(id: ID!): GameSession!
   addReview(input: AddReviewInput!): Review!
+  "Змінити власний відгук"
+  updateReview(id: ID!, input: UpdateReviewInput!): Review!
+  "Видалити власний відгук"
+  deleteReview(id: ID!): Boolean!
 }

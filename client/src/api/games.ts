@@ -92,7 +92,7 @@ export const GameDocument = graphql(`
         ...ReviewItem
       }
     }
-    sessions(filter: { gameId: $id }, first: 4) {
+    sessions(filter: { gameIds: [$id], upcomingOnly: false }, first: 50) {
       totalCount
       edges {
         node {

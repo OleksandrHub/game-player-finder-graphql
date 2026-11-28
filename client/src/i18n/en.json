@@ -59,7 +59,12 @@
     "playersFrom": "Minimum players",
     "playersTo": "Maximum players",
     "upcomingSessions": "Upcoming sessions with this game",
-    "noSessions": "No sessions planned yet."
+    "noSessions": "No sessions planned yet.",
+    "statUpcoming": "Planned sessions",
+    "statPast": "Past sessions",
+    "statPlayers": "Players in sessions",
+    "pastSessions": "Past sessions ({{count}})",
+    "noPastSessions": "There have been no sessions with this game yet."
   },
   "profile": {
     "dataTitle": "Profile details",
@@ -86,7 +91,7 @@
     "formatOnline": "Online",
     "formatOffline": "Offline",
     "gameLabel": "Game",
-    "gameAll": "Any",
+    "gameAll": "Any games",
     "gameChoose": "Choose a game",
     "cityLabel": "City",
     "cityLabelRequired": "City of the meetup",
@@ -141,7 +146,8 @@
     "mineEmptyText": "Join a session or create your own.",
     "pastEmptyTitle": "You haven't taken part in sessions yet",
     "pastEmptyText": "After a game your sessions appear here and you can rate them.",
-    "browseAll": "Browse all sessions"
+    "browseAll": "Browse all sessions",
+    "cityAll": "Any city"
   },
   "players": {
     "back": "Back to the game catalog",
@@ -348,7 +354,10 @@
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
     "clear": "Clear",
-    "toTop": "Back to top"
+    "toTop": "Back to top",
+    "search": "Search…",
+    "nothingFound": "Nothing found",
+    "done": "Done"
   },
   "kit": {
     "themeAccent": "Theme and accent",
@@ -421,7 +430,8 @@
       "nickname": "The nickname must be 2 to 30 characters",
       "invalidCredentials": "Wrong email or password"
     },
-    "continueGuest": "Continue without signing in"
+    "continueGuest": "Continue without signing in",
+    "languagesPlaceholder": "Choose languages"
   },
   "errors": {
     "network": "Cannot reach the server",
@@ -455,7 +465,13 @@
     "gameEmpty": "No reviews yet. Be the first!",
     "write": "Write a review",
     "count_one": "{{count}} review",
-    "count_other": "{{count}} reviews"
+    "count_other": "{{count}} reviews",
+    "you": "you",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the review?",
+    "deleted": "Review deleted",
+    "saveEdit": "Save changes"
   },
   "dates": {
     "today": "Today",

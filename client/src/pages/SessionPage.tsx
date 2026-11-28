@@ -200,6 +200,7 @@ export function SessionPage() {
             ) : null}
             <ReviewList
               reviews={sessionReviews}
+              gameId={session.game.id}
               showSession={false}
               empty={t('reviews.sessionEmpty')}
             />

@@ -59,7 +59,12 @@
     "playersFrom": "Мінімум гравців",
     "playersTo": "Максимум гравців",
     "upcomingSessions": "Найближчі сесії з цією грою",
-    "noSessions": "Запланованих сесій поки немає."
+    "noSessions": "Запланованих сесій поки немає.",
+    "statUpcoming": "Запланованих сесій",
+    "statPast": "Минулих сесій",
+    "statPlayers": "Гравців у сесіях",
+    "pastSessions": "Минулі сесії ({{count}})",
+    "noPastSessions": "Сесій з цією грою ще не було."
   },
   "profile": {
     "dataTitle": "Дані профілю",
@@ -86,7 +91,7 @@
     "formatOnline": "Онлайн",
     "formatOffline": "Офлайн",
     "gameLabel": "Гра",
-    "gameAll": "Будь-яка",
+    "gameAll": "Будь-які ігри",
     "gameChoose": "Оберіть гру",
     "cityLabel": "Місто",
     "cityLabelRequired": "Місто проведення",
@@ -143,7 +148,8 @@
     "mineEmptyText": "Приєднайтеся до сесії або створіть власну.",
     "pastEmptyTitle": "Ви ще не брали участі в сесіях",
     "pastEmptyText": "Після гри тут з’являться ваші сесії, і ви зможете їх оцінити.",
-    "browseAll": "Переглянути всі сесії"
+    "browseAll": "Переглянути всі сесії",
+    "cityAll": "Будь-яке місто"
   },
   "players": {
     "back": "До каталогу ігор",
@@ -356,7 +362,10 @@
     "selected_many": "Вибрано {{count}}",
     "selected_other": "Вибрано {{count}}",
     "clear": "Очистити",
-    "toTop": "Нагору"
+    "toTop": "Нагору",
+    "search": "Пошук…",
+    "nothingFound": "Нічого не знайдено",
+    "done": "Готово"
   },
   "kit": {
     "themeAccent": "Тема й акцент",
@@ -429,7 +438,8 @@
       "nickname": "Псевдонім має містити від 2 до 30 символів",
       "invalidCredentials": "Невірна пошта або пароль"
     },
-    "continueGuest": "Продовжити без входу"
+    "continueGuest": "Продовжити без входу",
+    "languagesPlaceholder": "Оберіть мови"
   },
   "errors": {
     "network": "Немає зв'язку із сервером",
@@ -465,7 +475,13 @@
     "count_one": "{{count}} відгук",
     "count_few": "{{count}} відгуки",
     "count_many": "{{count}} відгуків",
-    "count_other": "{{count}} відгуку"
+    "count_other": "{{count}} відгуку",
+    "you": "ви",
+    "edit": "Змінити",
+    "delete": "Видалити",
+    "deleteConfirm": "Видалити відгук?",
+    "deleted": "Відгук видалено",
+    "saveEdit": "Зберегти зміни"
   },
   "dates": {
     "today": "Сьогодні",

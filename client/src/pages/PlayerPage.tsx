@@ -13,6 +13,7 @@ import { WhyRecommended } from '@/features/players/WhyRecommended';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
 import { isPast } from '@/lib/format';
+import { languageName } from '@/lib/languages';
 
 const MAX_SESSIONS = 4;
 
@@ -77,7 +78,7 @@ export function PlayerPage() {
             </p>
             <div className="session-tags">
               {player.languages.map((code) => (
-                <Chip key={code}>{t(`auth.lang.${code as 'uk' | 'en' | 'pl'}`, code)}</Chip>
+                <Chip key={code}>{languageName(code, i18n.language)}</Chip>
               ))}
             </div>
           </div>
