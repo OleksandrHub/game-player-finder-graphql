@@ -1,0 +1,290 @@
+import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import * as THREE from 'three';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { formatPercent } from '@/lib/format';
+import { hashString, seededRandom } from '@/lib/hash';
+import {
+  distanceForScore,
+  layoutPlayers,
+  RING_SCORES,
+  type GraphNode,
+  type GraphPlayer,
+} from './layout';
+import { useSceneColors, type SceneColors } from './useSceneColors';
+
+type SimilarityGraphProps = { me: string; players: ReadonlyArray<GraphPlayer> };
+
+function createGlowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const gradient = context.createRadialGradient(
+      size / 2,
+      size / 2,
+      0,
+      size / 2,
+      size / 2,
+      size / 2,
+    );
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.3, 'rgba(255,255,255,0.35)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, size, size);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function Glow({
+  texture,
+  color,
+  scale,
+  opacity,
+  dark,
+}: {
+  texture: THREE.Texture;
+  color: string;
+  scale: number;
+  opacity: number;
+  dark: boolean;
+}) {
+  return (
+    <sprite scale={[scale, scale, 1]}>
+      <spriteMaterial
+        map={texture}
+        color={color}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+      />
+    </sprite>
+  );
+}
+
+function CenterNode({
+  name,
+  colors,
+  texture,
+  animate,
+}: {
+  name: string;
+  colors: SceneColors;
+  texture: THREE.Texture;
+  animate: boolean;
+}) {
+  const body = useRef<THREE.Group>(null);
+  const ring = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    if (!animate) {
+      return;
+    }
+    if (body.current) {
+      body.current.scale.setScalar(1 + Math.sin(state.clock.elapsedTime * 1.6) * 0.04);
+    }
+    if (ring.current) {
+      ring.current.rotation.z += delta * 0.4;
+    }
+  });
+
+  return (
+    <group>
+      <group ref={body}>
+        <mesh>
+          <sphereGeometry args={[0.5, 48, 48]} />
+          <meshStandardMaterial
+            color={colors.primary}
+            emissive={colors.primary}
+            emissiveIntensity={colors.dark ? 0.9 : 0.35}
+            roughness={0.3}
+            metalness={0.15}
+          />
+        </mesh>
+        <Glow
+          texture={texture}
+          color={colors.primary}
+          scale={3.4}
+          opacity={0.7}
+          dark={colors.dark}
+        />
+      </group>
+      <mesh ref={ring} rotation={[Math.PI / 2.4, 0, 0]}>
+        <torusGeometry args={[0.82, 0.012, 12, 96]} />
+        <meshBasicMaterial color={colors.primary} transparent opacity={0.7} />
+      </mesh>
+      <Html center position={[0, -0.95, 0]} distanceFactor={10} style={{ pointerEvents: 'none' }}>
+        <span className="graph-label graph-label-me">{name}</span>
+      </Html>
+    </group>
+  );
+}
+
+function PlayerNode({
+  node,
+  colors,
+  texture,
+  percent,
+}: {
+  node: GraphNode;
+  colors: SceneColors;
+  texture: THREE.Texture;
+  percent: string;
+}) {
+  const tone = useMemo(() => {
+    const base = new THREE.Color(colors.primary);
+    const muted = new THREE.Color(colors.secondary);
+    return `#${base
+      .clone()
+      .lerp(muted, 1 - node.score)
+      .getHexString()}`;
+  }, [colors, node.score]);
+
+  return (
+    <group position={node.position}>
+      <mesh>
+        <sphereGeometry args={[node.size, 32, 32]} />
+        <meshStandardMaterial
+          color={tone}
+          emissive={tone}
+          emissiveIntensity={colors.dark ? 0.55 : 0.25}
+          roughness={0.35}
+          metalness={0.1}
+        />
+      </mesh>
+      <Glow
+        texture={texture}
+        color={tone}
+        scale={node.size * 6}
+        opacity={0.35 + node.score * 0.35}
+        dark={colors.dark}
+      />
+      <Html
+        center
+        position={[0, -node.size - 0.32, 0]}
+        distanceFactor={10}
+        style={{ pointerEvents: 'none' }}
+      >
+        <span className="graph-label">
+          {node.nickname}
+          <small>{percent}</small>
+        </span>
+      </Html>
+    </group>
+  );
+}
+
+function Rings({ colors }: { colors: SceneColors }) {
+  return (
+    <group rotation={[Math.PI / 2, 0, 0]}>
+      {RING_SCORES.map((score) => (
+        <mesh key={score}>
+          <torusGeometry args={[distanceForScore(score), 0.006, 8, 128]} />
+          <meshBasicMaterial
+            color={colors.primary}
+            transparent
+            opacity={colors.dark ? 0.22 : 0.3}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Dust({ colors }: { colors: SceneColors }) {
+  const positions = useMemo(() => {
+    const random = seededRandom(hashString('dust'));
+    const values = new Float32Array(360 * 3);
+    for (let index = 0; index < 360; index += 1) {
+      const radius = 9 + random() * 9;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
+      values[index * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      values[index * 3 + 1] = radius * Math.cos(phi);
+      values[index * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+    }
+    return values;
+  }, []);
+
+  return (
+    <points>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.07}
+        sizeAttenuation
+        color={colors.primary}
+        transparent
+        opacity={colors.dark ? 0.55 : 0.4}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+export default function SimilarityGraph({ me, players }: SimilarityGraphProps) {
+  const { t, i18n } = useTranslation();
+  const colors = useSceneColors();
+  const reducedMotion = usePrefersReducedMotion();
+  const nodes = useMemo(() => layoutPlayers(players), [players]);
+  const texture = useMemo(() => createGlowTexture(), []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return (
+    <div
+      className="graph-canvas"
+      role="img"
+      aria-label={t('home.graphLabel', { count: nodes.length })}
+    >
+      <Canvas
+        dpr={[1, 1.75]}
+        camera={{ position: [0, 2.6, 10.5], fov: 48 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      >
+        <ambientLight intensity={colors.dark ? 0.55 : 0.9} />
+        <pointLight position={[0, 0, 0]} intensity={colors.dark ? 30 : 12} color={colors.primary} />
+        <pointLight position={[6, 8, 6]} intensity={colors.dark ? 25 : 40} color="#ffffff" />
+        <Dust colors={colors} />
+        <Rings colors={colors} />
+        {nodes.map((node) => (
+          <Line
+            key={`edge-${node.id}`}
+            points={[[0, 0, 0], node.position]}
+            color={colors.primary}
+            transparent
+            opacity={0.15 + node.score * 0.45}
+            lineWidth={1}
+          />
+        ))}
+        <CenterNode name={me} colors={colors} texture={texture} animate={!reducedMotion} />
+        {nodes.map((node) => (
+          <PlayerNode
+            key={node.id}
+            node={node}
+            colors={colors}
+            texture={texture}
+            percent={formatPercent(node.score, i18n.language)}
+          />
+        ))}
+        <OrbitControls
+          enablePan={false}
+          enableDamping
+          minDistance={5}
+          maxDistance={15}
+          autoRotate={!reducedMotion}
+          autoRotateSpeed={0.5}
+        />
+      </Canvas>
+    </div>
+  );
+}

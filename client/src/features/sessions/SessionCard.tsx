@@ -9,9 +9,10 @@ type SessionCardProps = {
   session: SessionCardFragment;
   busy: boolean;
   onJoin: () => void;
+  match?: string;
 };
 
-export function SessionCard({ session, busy, onJoin }: SessionCardProps) {
+export function SessionCard({ session, busy, onJoin, match }: SessionCardProps) {
   const { t, i18n } = useTranslation();
   const started = isPast(session.startsAt);
   const filled = (session.participantsCount / session.maxPlayers) * 100;
@@ -39,6 +40,7 @@ export function SessionCard({ session, busy, onJoin }: SessionCardProps) {
               : `${t('sessions.formatOffline')}${session.city ? `, ${session.city}` : ''}`}
           </Chip>
           {started ? <Chip>{t('sessions.started')}</Chip> : null}
+          {match ? <Chip>{t('home.match', { percent: match })}</Chip> : null}
         </div>
         <div className="session-fill">
           <ProgressBar value={filled} label={t('sessions.fill')} />

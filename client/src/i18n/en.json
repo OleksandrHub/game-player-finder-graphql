@@ -132,6 +132,20 @@
     "sessionsTitle": "Player's upcoming sessions",
     "sessionsEmpty": "No upcoming sessions."
   },
+  "home": {
+    "graphTitle": "Similar players map",
+    "graphHint": "You are in the center. The closer a player is, the more similar your tastes are. Drag the scene with the mouse.",
+    "graphLabel": "3D map: you in the center and {{count}} similar players around",
+    "noWebgl": "Your browser does not support 3D graphics. Use the list next to it.",
+    "similarTitle": "Similar players",
+    "shared": "Shared games: {{total}}",
+    "sessionsTitle": "Recommended sessions",
+    "sessionsEmpty": "No matching sessions yet. Create your own or mark more games.",
+    "match": "Match {{percent}}",
+    "emptyTitle": "Nobody to compare with yet",
+    "emptyText": "Mark a few games in the catalog and the service will find players with a similar taste.",
+    "emptyAction": "Open the game catalog"
+  },
   "theme": {
     "label": "Theme",
     "dark": "Dark",
