@@ -122,7 +122,12 @@ function ForMe() {
       <Card className="empty-state">
         <h2>{t('home.emptyTitle')}</h2>
         <p>{t('home.emptyText')}</p>
-        <ButtonLink to={routes.games}>{t('home.emptyAction')}</ButtonLink>
+        <div className="profile-actions">
+          <ButtonLink to={routes.games}>{t('home.emptyAction')}</ButtonLink>
+          <ButtonLink to={routes.import} variant="secondary">
+            {t('pages.import')}
+          </ButtonLink>
+        </div>
       </Card>
     );
   } else {

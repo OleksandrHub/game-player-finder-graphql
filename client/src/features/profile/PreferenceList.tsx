@@ -24,7 +24,12 @@ export function PreferenceList({ items }: PreferenceListProps) {
 
   return (
     <Card>
-      <h2>{t('profile.gamesTitle', { total: sorted.length })}</h2>
+      <div className="page-head">
+        <h2>{t('profile.gamesTitle', { total: sorted.length })}</h2>
+        <ButtonLink to={routes.import} variant="secondary" className="btn-sm">
+          {t('pages.import')}
+        </ButtonLink>
+      </div>
       {sorted.length === 0 ? (
         <div className="profile-empty">
           <p>{t('profile.gamesEmpty')}</p>

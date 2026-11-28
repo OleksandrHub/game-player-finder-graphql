@@ -21,10 +21,7 @@ export function Layout() {
     { to: routes.sessions, label: t('nav.sessions') },
   ];
 
-  const secondary = [
-    { to: routes.analytics, label: t('nav.analytics') },
-    ...(guest ? [] : [{ to: routes.import, label: t('nav.import') }]),
-  ];
+  const secondary = [{ to: routes.analytics, label: t('nav.analytics') }];
 
   const signOut = async () => {
     await logout();

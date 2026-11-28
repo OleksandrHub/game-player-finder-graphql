@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GamesDocument } from '@/api/games';
 import { describeError } from '@/api/describeError';
+import { routes } from '@/app/routes';
+import { useAuth } from '@/auth/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
-import { Button, Card, ErrorState, Skeleton } from '@/components/ui';
+import { Button, ButtonLink, Card, ErrorState, Skeleton } from '@/components/ui';
 import { GameCard } from '@/features/games/GameCard';
 import { GameFilters } from '@/features/games/GameFilters';
 import { useGamesFilter } from '@/features/games/useGamesFilter';
@@ -34,6 +36,7 @@ export function GamesPage() {
   const toast = useToast();
   const filters = useGamesFilter();
   const preferences = usePreferences();
+  const { status } = useAuth();
   const [loadingMore, setLoadingMore] = useState(false);
 
   const { data, previousData, loading, error, refetch, fetchMore } = useQuery(GamesDocument, {
@@ -106,7 +109,14 @@ export function GamesPage() {
 
   return (
     <section className="page">
-      <h1>{t('pages.games')}</h1>
+      <div className="page-head">
+        <h1>{t('pages.games')}</h1>
+        {status === 'authenticated' ? (
+          <ButtonLink to={routes.import} variant="secondary">
+            {t('pages.import')}
+          </ButtonLink>
+        ) : null}
+      </div>
       <GameFilters
         searchText={filters.searchText}
         onSearch={filters.setSearchText}

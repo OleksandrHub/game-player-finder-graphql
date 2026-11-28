@@ -4,7 +4,7 @@
     "games": "Games",
     "sessions": "Sessions",
     "analytics": "Analytics",
-    "import": "Import",
+    "import": "Import my games",
     "profile": "Profile",
     "primary": "Main navigation",
     "secondary": "Secondary navigation",
@@ -22,7 +22,7 @@
     "session": "Session",
     "player": "Player profile",
     "analytics": "Analytics",
-    "import": "Data import",
+    "import": "Import my games",
     "profile": "Profile",
     "uiKit": "Component kit"
   },
@@ -228,6 +228,66 @@
     "colReviews": "Reviews",
     "genresAll": "Show all genres ({{count}})",
     "genresLess": "Top 8 only"
+  },
+  "import": {
+    "intro": "Have a list of favourite games from another service or your notes? Paste it, and the catalog games go straight to your preferences, updating the similar players map.",
+    "pipelineLabel": "ETL process stages",
+    "stages": {
+      "extract": {
+        "title": "Extract",
+        "text": "Reading your list"
+      },
+      "transform": {
+        "title": "Transform",
+        "text": "Checking ratings and matching catalog games"
+      },
+      "load": {
+        "title": "Load",
+        "text": "Saving to your preferences"
+      }
+    },
+    "state": {
+      "idle": "Waiting",
+      "running": "Running…",
+      "done": "Done",
+      "warning": "With warnings",
+      "error": "Error"
+    },
+    "metrics": {
+      "read": "Lines: {{count}}",
+      "matched": "Found {{found}} of {{total}}",
+      "waiting": "Waiting for your confirmation",
+      "loaded": "Added: {{created}}, updated: {{updated}}"
+    },
+    "sourceTitle": "Your game list",
+    "formatHelp": "One game per line; add an interest rating 1–5 after a semicolon or dash: “Catan; 5”, “Dota 2 - 3”. Without a rating a game gets 4. A JSON array or a .txt, .csv, .json file works too.",
+    "contentLabel": "List",
+    "dropTitle": "Or drop a file here",
+    "dropHint": ".txt, .csv or .json",
+    "sample": "Insert example",
+    "check": "Check the list",
+    "checking": "Checking…",
+    "tooLarge": "The list is too large: 1,000,000 characters maximum",
+    "badJson": "The JSON syntax is invalid",
+    "emptyList": "The list is empty",
+    "previewTitle": "Review before adding",
+    "countFound": "Found: {{count}}",
+    "countMissing": "Not in catalog: {{count}}",
+    "countProblems": "Need attention: {{count}}",
+    "willAdd": "Will be added",
+    "willUpdate": "Rating will change from {{from}} to {{to}}",
+    "needsInterest": "Rating outside 1–5, pick a new one",
+    "missing": "This game is not in the catalog",
+    "duplicate": "Repeated in the list, skipped",
+    "didYouMean": "Did you mean “{{title}}”?",
+    "skipped": "Not added",
+    "back": "Edit the list",
+    "add": "Add to preferences ({{count}})",
+    "doneTitle": "Done!",
+    "doneText": "New games added: {{created}}, ratings updated: {{updated}}. The similar players map already reflects the changes.",
+    "openMap": "Open the similar players map",
+    "openProfile": "Go to my games",
+    "again": "Import more"
   },
   "theme": {
     "label": "Theme",

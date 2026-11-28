@@ -24,7 +24,9 @@ function gameLink(title: string) {
 
 export function AnalyticsPage() {
   const { t, i18n } = useTranslation();
-  const { data, loading, error, refetch } = useQuery(AnalyticsDocument);
+  const { data, loading, error, refetch } = useQuery(AnalyticsDocument, {
+    fetchPolicy: 'cache-and-network',
+  });
   const [view, setView] = useState<View>('chart');
   const [allGenres, setAllGenres] = useState(false);
   const lang = i18n.language;

@@ -1,0 +1,14 @@
+[
+  { "game": "Pandemic", "interestLevel": 5 },
+  { "game": "Codenames", "interestLevel": 4 },
+  { "game": "Ticket to Ride", "interestLevel": 4 },
+  { "game": "Gloomhaven", "interestLevel": 3 },
+  { "game": "Helldivers 2", "interestLevel": 5 },
+  { "game": "Rocket League", "interestLevel": 4 },
+  { "game": "Minecraft" },
+  { "game": "Among Us", "interestLevel": 2 },
+  { "game": "Dota2", "interestLevel": 3 },
+  { "game": "Terraforming Mars", "interestLevel": 5 },
+  { "game": "Counter-Strike 2", "interestLevel": 0 },
+  { "game": "", "interestLevel": 4 }
+]
