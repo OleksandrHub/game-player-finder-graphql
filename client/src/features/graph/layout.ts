@@ -6,6 +6,7 @@ export type GraphPlayer = {
   city?: string | null;
   score: number;
   sharedCount: number;
+  sharedTitles: string[];
 };
 
 export type GraphNode = GraphPlayer & {

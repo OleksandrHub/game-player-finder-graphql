@@ -1,5 +1,5 @@
 import { useQuery } from '@apollo/client/react';
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { HomeDocument } from '@/api/home';
@@ -8,6 +8,7 @@ import { routes } from '@/app/routes';
 import { useAuth } from '@/auth/AuthProvider';
 import { ButtonLink, Card, ErrorState, Skeleton } from '@/components/ui';
 import type { GraphPlayer } from '@/features/graph/layout';
+import { PlayerCard } from '@/features/graph/PlayerCard';
 import { isWebGLAvailable } from '@/features/graph/webgl';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { useSessionActions } from '@/features/sessions/useSessionActions';
@@ -25,6 +26,19 @@ export function HomePage() {
   const actions = useSessionActions();
   const { data, loading, error, refetch } = useQuery(HomeDocument);
   const webgl = useMemo(() => isWebGLAvailable(), []);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [listId, setListId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const highlighted = useMemo(() => {
+    const ids = new Set<string>();
+    for (const id of [hoveredId, listId, selectedId]) {
+      if (id) {
+        ids.add(id);
+      }
+    }
+    return ids;
+  }, [hoveredId, listId, selectedId]);
 
   const players = useMemo<GraphPlayer[]>(
     () =>
@@ -34,9 +48,13 @@ export function HomePage() {
         city: item.user.city,
         score: item.score,
         sharedCount: item.sharedGames.length,
+        sharedTitles: item.sharedGames.map((game) => game.title),
       })),
     [data],
   );
+
+  const cardId = hoveredId ?? listId ?? selectedId;
+  const cardPlayer = players.find((player) => player.id === cardId) ?? null;
 
   let content;
   if (!data && loading) {
@@ -75,11 +93,25 @@ export function HomePage() {
           <div className="graph-stage">
             {webgl ? (
               <Suspense fallback={<GraphSkeleton />}>
-                <SimilarityGraph me={user?.nickname ?? ''} players={players} />
+                <SimilarityGraph
+                  me={user?.nickname ?? ''}
+                  players={players}
+                  highlighted={highlighted}
+                  selectedId={selectedId}
+                  onHover={setHoveredId}
+                  onSelect={setSelectedId}
+                />
               </Suspense>
             ) : (
               <p className="graph-fallback">{t('home.noWebgl')}</p>
             )}
+            {cardPlayer ? (
+              <PlayerCard
+                player={cardPlayer}
+                pinned={cardPlayer.id === selectedId && hoveredId === null && listId === null}
+                onClose={() => setSelectedId(null)}
+              />
+            ) : null}
           </div>
         </Card>
         <div className="home-side">
@@ -88,7 +120,18 @@ export function HomePage() {
             <ol className="similar-list">
               {players.map((player) => (
                 <li key={player.id}>
-                  <Link className="similar-item" to={`/players/${player.id}`}>
+                  <Link
+                    className={
+                      highlighted.has(player.id)
+                        ? 'similar-item similar-item-active'
+                        : 'similar-item'
+                    }
+                    to={`/players/${player.id}`}
+                    onMouseEnter={() => setListId(player.id)}
+                    onMouseLeave={() => setListId(null)}
+                    onFocus={() => setListId(player.id)}
+                    onBlur={() => setListId(null)}
+                  >
                     <span className="avatar" aria-hidden="true">
                       {player.nickname.slice(0, 2).toUpperCase()}
                     </span>

@@ -11,6 +11,7 @@ export const HomeDocument = graphql(`
       }
       sharedGames {
         id
+        title
       }
     }
     recommendedSessions(limit: 5) {

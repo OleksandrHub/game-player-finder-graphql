@@ -1,5 +1,5 @@
 import { Html, Line, OrbitControls } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
@@ -15,7 +15,17 @@ import {
 } from './layout';
 import { useSceneColors, type SceneColors } from './useSceneColors';
 
-type SimilarityGraphProps = { me: string; players: ReadonlyArray<GraphPlayer> };
+type SimilarityGraphProps = {
+  me: string;
+  players: ReadonlyArray<GraphPlayer>;
+  highlighted: ReadonlySet<string>;
+  selectedId: string | null;
+  onHover: (id: string | null) => void;
+  onSelect: (id: string | null) => void;
+};
+
+const CLICK_DRAG_LIMIT = 6;
+const CURSOR_DEPTH = 6.5;
 
 function createGlowTexture(): THREE.CanvasTexture {
   const size = 128;
@@ -133,12 +143,23 @@ function PlayerNode({
   colors,
   texture,
   percent,
+  active,
+  selected,
+  animate,
+  onHover,
+  onSelect,
 }: {
   node: GraphNode;
   colors: SceneColors;
   texture: THREE.Texture;
   percent: string;
+  active: boolean;
+  selected: boolean;
+  animate: boolean;
+  onHover: (id: string | null) => void;
+  onSelect: (id: string) => void;
 }) {
+  const group = useRef<THREE.Group>(null);
   const tone = useMemo(() => {
     const base = new THREE.Color(colors.primary);
     const muted = new THREE.Color(colors.secondary);
@@ -148,37 +169,160 @@ function PlayerNode({
       .getHexString()}`;
   }, [colors, node.score]);
 
+  useFrame((_, delta) => {
+    const target = active ? 1.35 : 1;
+    const current = group.current;
+    if (!current) {
+      return;
+    }
+    current.scale.setScalar(
+      animate ? THREE.MathUtils.damp(current.scale.x, target, 9, delta) : target,
+    );
+  });
+
+  const handleOver = (event: ThreeEvent<PointerEvent>) => {
+    event.stopPropagation();
+    document.body.style.cursor = 'pointer';
+    onHover(node.id);
+  };
+
+  const handleOut = () => {
+    document.body.style.cursor = '';
+    onHover(null);
+  };
+
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    if (event.delta <= CLICK_DRAG_LIMIT) {
+      onSelect(node.id);
+    }
+  };
+
+  useEffect(
+    () => () => {
+      document.body.style.cursor = '';
+    },
+    [],
+  );
+
   return (
     <group position={node.position}>
-      <mesh>
-        <sphereGeometry args={[node.size, 32, 32]} />
-        <meshStandardMaterial
+      <group ref={group}>
+        <mesh>
+          <sphereGeometry args={[node.size, 32, 32]} />
+          <meshStandardMaterial
+            color={tone}
+            emissive={tone}
+            emissiveIntensity={(colors.dark ? 0.55 : 0.25) + (active ? 0.35 : 0)}
+            roughness={0.35}
+            metalness={0.1}
+          />
+        </mesh>
+        <mesh
+          visible={false}
+          onPointerOver={handleOver}
+          onPointerOut={handleOut}
+          onClick={handleClick}
+        >
+          <sphereGeometry args={[node.size * 2.4, 12, 12]} />
+          <meshBasicMaterial />
+        </mesh>
+        <Glow
+          texture={texture}
           color={tone}
-          emissive={tone}
-          emissiveIntensity={colors.dark ? 0.55 : 0.25}
-          roughness={0.35}
-          metalness={0.1}
+          scale={node.size * (active ? 8 : 6)}
+          opacity={Math.min(1, 0.35 + node.score * 0.35 + (active ? 0.25 : 0))}
+          dark={colors.dark}
         />
-      </mesh>
-      <Glow
-        texture={texture}
-        color={tone}
-        scale={node.size * 6}
-        opacity={0.35 + node.score * 0.35}
-        dark={colors.dark}
-      />
+        {selected ? (
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[node.size * 1.7, 0.02, 12, 64]} />
+            <meshBasicMaterial color={colors.primary} />
+          </mesh>
+        ) : null}
+      </group>
       <Html
         center
         position={[0, -node.size - 0.32, 0]}
         distanceFactor={10}
         style={{ pointerEvents: 'none' }}
       >
-        <span className="graph-label">
+        <span className={active ? 'graph-label graph-label-active' : 'graph-label'}>
           {node.nickname}
           <small>{percent}</small>
         </span>
       </Html>
     </group>
+  );
+}
+
+function CursorLight({
+  colors,
+  texture,
+  enabled,
+}: {
+  colors: SceneColors;
+  texture: THREE.Texture;
+  enabled: boolean;
+}) {
+  const { camera, gl, pointer } = useThree();
+  const light = useRef<THREE.PointLight>(null);
+  const sprite = useRef<THREE.Sprite>(null);
+  const inside = useRef(false);
+  const level = useRef(0);
+  const origin = useMemo(() => new THREE.Vector3(), []);
+  const direction = useMemo(() => new THREE.Vector3(), []);
+
+  useEffect(() => {
+    const element = gl.domElement;
+    const enter = () => {
+      inside.current = true;
+    };
+    const leave = () => {
+      inside.current = false;
+    };
+    element.addEventListener('pointerenter', enter);
+    element.addEventListener('pointerleave', leave);
+    return () => {
+      element.removeEventListener('pointerenter', enter);
+      element.removeEventListener('pointerleave', leave);
+    };
+  }, [gl]);
+
+  useFrame((_, delta) => {
+    const lamp = light.current;
+    const halo = sprite.current;
+    if (!lamp || !halo) {
+      return;
+    }
+    origin.set(pointer.x, pointer.y, 0.5).unproject(camera);
+    direction.copy(origin).sub(camera.position).normalize();
+    lamp.position.copy(camera.position).addScaledVector(direction, CURSOR_DEPTH);
+    halo.position.copy(lamp.position);
+    level.current = THREE.MathUtils.damp(
+      level.current,
+      enabled && inside.current ? 1 : 0,
+      7,
+      delta,
+    );
+    lamp.intensity = (colors.dark ? 38 : 10) * level.current;
+    (halo.material as THREE.SpriteMaterial).opacity = (colors.dark ? 0.6 : 0.3) * level.current;
+  });
+
+  return (
+    <>
+      <pointLight ref={light} color={colors.primary} distance={14} intensity={0} />
+      <sprite ref={sprite} scale={[2.4, 2.4, 1]}>
+        <spriteMaterial
+          map={texture}
+          color={colors.primary}
+          transparent
+          opacity={0}
+          depthWrite={false}
+          blending={colors.dark ? THREE.AdditiveBlending : THREE.NormalBlending}
+        />
+      </sprite>
+    </>
   );
 }
 
@@ -231,7 +375,14 @@ function Dust({ colors }: { colors: SceneColors }) {
   );
 }
 
-export default function SimilarityGraph({ me, players }: SimilarityGraphProps) {
+export default function SimilarityGraph({
+  me,
+  players,
+  highlighted,
+  selectedId,
+  onHover,
+  onSelect,
+}: SimilarityGraphProps) {
   const { t, i18n } = useTranslation();
   const colors = useSceneColors();
   const reducedMotion = usePrefersReducedMotion();
@@ -250,6 +401,7 @@ export default function SimilarityGraph({ me, players }: SimilarityGraphProps) {
         dpr={[1, 1.75]}
         camera={{ position: [0, 2.6, 10.5], fov: 48 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onPointerMissed={() => onSelect(null)}
       >
         <ambientLight intensity={colors.dark ? 0.55 : 0.9} />
         <pointLight position={[0, 0, 0]} intensity={colors.dark ? 30 : 12} color={colors.primary} />
@@ -274,8 +426,14 @@ export default function SimilarityGraph({ me, players }: SimilarityGraphProps) {
             colors={colors}
             texture={texture}
             percent={formatPercent(node.score, i18n.language)}
+            active={highlighted.has(node.id)}
+            selected={selectedId === node.id}
+            animate={!reducedMotion}
+            onHover={onHover}
+            onSelect={onSelect}
           />
         ))}
+        <CursorLight colors={colors} texture={texture} enabled={!reducedMotion} />
         <OrbitControls
           enablePan={false}
           enableDamping
