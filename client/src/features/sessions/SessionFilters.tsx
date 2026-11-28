@@ -1,9 +1,9 @@
 import { useQuery } from '@apollo/client/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SessionCitiesDocument } from '@/api/geo';
 import { GameOptionsDocument } from '@/api/sessions';
 import { Button, Card, MultiSelectField, Segmented } from '@/components/ui';
-import { cities } from '@/lib/cities';
 import type { FormatOption, WhenOption } from './useSessionsFilter';
 
 type SessionFiltersProps = {
@@ -20,12 +20,18 @@ type SessionFiltersProps = {
   onReset: () => void;
 };
 
-const cityOptions = cities.map((city) => ({ value: city, label: city }));
-
 export function SessionFilters(props: SessionFiltersProps) {
   const { t } = useTranslation();
   const { data } = useQuery(GameOptionsDocument);
+  const { data: citiesData } = useQuery(SessionCitiesDocument);
   const [expanded, setExpanded] = useState(false);
+
+  const cityOptions = useMemo(() => {
+    const names = new Set([...(citiesData?.sessionCities ?? []), ...props.cities]);
+    return [...names]
+      .sort((left, right) => left.localeCompare(right, 'uk'))
+      .map((city) => ({ value: city, label: city }));
+  }, [citiesData, props.cities]);
 
   const gameOptions = useMemo(
     () =>

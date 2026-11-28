@@ -168,4 +168,16 @@ describe('updateProfile', () => {
     const result = await execute(server, mutation, undefined, auth.accessToken);
     expect(result.data!.updateProfile).toEqual({ city: 'Львів', languages: ['uk', 'en'] });
   });
+
+  it('відхиляє невідомі коди мов', async () => {
+    const auth = await registerUser();
+    const result = await execute(
+      server,
+      `mutation { updateProfile(input: { languages: ["uk", "klingon"] }) { languages } }`,
+      undefined,
+      auth.accessToken,
+    );
+    expect(result.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+    expect(result.errors?.[0]?.extensions?.field).toBe('languages');
+  });
 });

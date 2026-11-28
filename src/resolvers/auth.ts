@@ -1,6 +1,7 @@
 import * as authService from '../auth/authService.js';
 import type { Context } from '../context.js';
-import { requireUser, translateMongoError } from '../errors.js';
+import { badInput, requireUser, translateMongoError } from '../errors.js';
+import { invalidLanguages } from '../geo/languages.js';
 import type { Resolvers } from '../generated/graphql.js';
 import { UserModel } from '../models/index.js';
 
@@ -13,13 +14,21 @@ async function authenticate(
   return authResult;
 }
 
+function checkLanguages(languages: readonly string[] | null | undefined): void {
+  const invalid = invalidLanguages(languages ?? []);
+  if (invalid.length > 0) {
+    throw badInput(`Невідомі коди мов: ${invalid.join(', ')}`, 'languages');
+  }
+}
+
 export const authResolvers: Resolvers = {
   Query: {
     me: (_parent, _args, context) => context.user,
   },
   Mutation: {
-    register: (_parent, { input }, context) =>
-      authenticate(
+    register: (_parent, { input }, context) => {
+      checkLanguages(input.languages);
+      return authenticate(
         authService.register({
           nickname: input.nickname,
           email: input.email,
@@ -28,7 +37,8 @@ export const authResolvers: Resolvers = {
           languages: input.languages ?? undefined,
         }),
         context,
-      ),
+      );
+    },
     login: (_parent, { email, password }, context) =>
       authenticate(authService.login(email, password), context),
     refreshToken: (_parent, { refreshToken }, context) =>
@@ -37,6 +47,7 @@ export const authResolvers: Resolvers = {
     logoutAll: (_parent, _args, context) => authService.logoutAll(requireUser(context)._id),
     updateProfile: async (_parent, { input }, context) => {
       const user = requireUser(context);
+      checkLanguages(input.languages);
       const changes = {
         ...(input.nickname != null && { nickname: input.nickname }),
         ...(input.city != null && { city: input.city }),

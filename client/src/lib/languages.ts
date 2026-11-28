@@ -1,42 +1,7 @@
-export const languageCodes = [
-  'uk',
-  'en',
-  'pl',
-  'de',
-  'fr',
-  'es',
-  'it',
-  'pt',
-  'cs',
-  'sk',
-  'ro',
-  'hu',
-  'bg',
-  'hr',
-  'sr',
-  'sl',
-  'lt',
-  'lv',
-  'et',
-  'fi',
-  'sv',
-  'no',
-  'da',
-  'nl',
-  'el',
-  'tr',
-  'ka',
-  'he',
-  'ar',
-  'hi',
-  'zh',
-  'ja',
-  'ko',
-  'be',
-  'ru',
-] as const;
-
+const FALLBACK_CODES = ['uk', 'en', 'pl', 'de', 'fr', 'es', 'it', 'cs', 'sk', 'ro', 'hu', 'lt'];
 const PINNED = ['uk', 'en'];
+
+type Option = { value: string; label: string };
 
 export function languageName(code: string, uiLanguage: string): string {
   try {
@@ -47,15 +12,22 @@ export function languageName(code: string, uiLanguage: string): string {
   }
 }
 
-export function languageOptions(uiLanguage: string) {
-  return languageCodes
-    .map((code) => ({ value: code, label: languageName(code, uiLanguage) }))
-    .sort((left, right) => {
-      const pinned = Number(PINNED.includes(right.value)) - Number(PINNED.includes(left.value));
+export function sortLanguages(options: Option[], uiLanguage: string): Option[] {
+  return [...options].sort((left, right) => {
+    const leftPin = PINNED.indexOf(left.value);
+    const rightPin = PINNED.indexOf(right.value);
+    if (leftPin !== -1 || rightPin !== -1) {
       return (
-        pinned ||
-        PINNED.indexOf(left.value) - PINNED.indexOf(right.value) ||
-        left.label.localeCompare(right.label, uiLanguage)
+        (leftPin === -1 ? PINNED.length : leftPin) - (rightPin === -1 ? PINNED.length : rightPin)
       );
-    });
+    }
+    return left.label.localeCompare(right.label, uiLanguage);
+  });
+}
+
+export function languageOptions(uiLanguage: string): Option[] {
+  return sortLanguages(
+    FALLBACK_CODES.map((code) => ({ value: code, label: languageName(code, uiLanguage) })),
+    uiLanguage,
+  );
 }

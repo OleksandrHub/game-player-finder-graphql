@@ -307,6 +307,11 @@ describe('сесії та участь', () => {
     expect(titles).not.toContain('Рейтингові катки в Dota 2');
   });
 
+  it('повертає міста, у яких є сесії', async () => {
+    const result = await execute(server, `query { sessionCities }`);
+    expect(result.data!.sessionCities).toEqual(['Київ', 'Тернопіль']);
+  });
+
   it('фільтрує сесії та пагінує за часом початку', async () => {
     const query = `query ($f: SessionFilter, $first: Int, $after: String) {
       sessions(filter: $f, first: $first, after: $after) { totalCount pageInfo { hasNextPage endCursor } edges { node { title startsAt } } }

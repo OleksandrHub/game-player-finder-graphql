@@ -477,5 +477,10 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday"
+  },
+  "city": {
+    "placeholder": "Start typing a name",
+    "hint": "Suggestions from OpenStreetMap, you can type your own",
+    "searching": "Searching…"
   }
 }

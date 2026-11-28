@@ -487,5 +487,10 @@
     "today": "Сьогодні",
     "tomorrow": "Завтра",
     "yesterday": "Вчора"
+  },
+  "city": {
+    "placeholder": "Почніть вводити назву",
+    "hint": "Підказки з OpenStreetMap, можна вписати своє",
+    "searching": "Шукаю…"
   }
 }

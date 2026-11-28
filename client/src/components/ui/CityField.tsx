@@ -1,5 +1,8 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
-import { cities } from '@/lib/cities';
+import { useQuery } from '@apollo/client/react';
+import { useId, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CitySuggestionsDocument } from '@/api/geo';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cx } from '@/lib/cx';
 
 type CityFieldProps = {
@@ -10,33 +13,27 @@ type CityFieldProps = {
   error?: string;
 };
 
-const MAX_SUGGESTIONS = 8;
+const MIN_QUERY = 2;
+const DELAY = 350;
 
 export function CityField({ label, value, onChange, hint, error }: CityFieldProps) {
+  const { t, i18n } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const query = useDebouncedValue(value.trim(), DELAY);
+  const { data, loading } = useQuery(CitySuggestionsDocument, {
+    variables: { query, language: i18n.language },
+    skip: !open || query.length < MIN_QUERY,
+  });
 
-  const suggestions = useMemo(() => {
-    const needle = value.trim().toLowerCase();
-    const matches = needle
-      ? cities.filter(
-          (city) => city.toLowerCase().includes(needle) && city.toLowerCase() !== needle,
-        )
-      : cities;
-    return [...matches]
-      .sort(
-        (left, right) =>
-          Number(right.toLowerCase().startsWith(needle)) -
-          Number(left.toLowerCase().startsWith(needle)),
-      )
-      .slice(0, MAX_SUGGESTIONS);
-  }, [value]);
+  const suggestions = (data?.citySuggestions ?? []).filter(
+    (city) => city.name.toLowerCase() !== value.trim().toLowerCase(),
+  );
+  const show = open && value.trim().length >= MIN_QUERY && (suggestions.length > 0 || loading);
 
-  const show = open && suggestions.length > 0;
-
-  const choose = (city: string) => {
-    onChange(city);
+  const choose = (name: string) => {
+    onChange(name);
     setOpen(false);
   };
 
@@ -48,15 +45,15 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActive((index) => Math.max(0, index - 1));
-    } else if (event.key === 'Enter' && show) {
+    } else if (event.key === 'Enter' && show && suggestions[active]) {
       event.preventDefault();
-      choose(suggestions[active]!);
+      choose(suggestions[active].name);
     } else if (event.key === 'Escape') {
       setOpen(false);
     }
   };
 
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const describedBy = error ? `${id}-error` : `${id}-hint`;
 
   return (
     <div className="field select">
@@ -68,10 +65,11 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
         aria-autocomplete="list"
         aria-expanded={show}
         aria-controls={`${id}-list`}
-        aria-activedescendant={show ? `${id}-option-${active}` : undefined}
+        aria-activedescendant={show && suggestions[active] ? `${id}-option-${active}` : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         autoComplete="off"
+        placeholder={t('city.placeholder')}
         value={value}
         onChange={(event) => {
           onChange(event.target.value);
@@ -84,20 +82,26 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
       />
       {show ? (
         <ul id={`${id}-list`} role="listbox" className="select-list">
+          {suggestions.length === 0 ? (
+            <li className="select-empty" role="presentation">
+              {t('city.searching')}
+            </li>
+          ) : null}
           {suggestions.map((city, index) => (
             <li
-              key={city}
+              key={`${city.name}-${city.countryCode ?? ''}-${index}`}
               id={`${id}-option-${index}`}
               role="option"
               aria-selected={index === active}
-              className={cx('select-option', index === active && 'is-active')}
+              className={cx('select-option', 'city-option', index === active && 'is-active')}
               onPointerEnter={() => setActive(index)}
               onPointerDown={(event) => {
                 event.preventDefault();
-                choose(city);
+                choose(city.name);
               }}
             >
-              {city}
+              <span>{city.name}</span>
+              {city.country ? <small>{city.country}</small> : null}
             </li>
           ))}
         </ul>
@@ -106,11 +110,11 @@ export function CityField({ label, value, onChange, hint, error }: CityFieldProp
         <span id={`${id}-error`} className="field-error">
           {error}
         </span>
-      ) : hint ? (
+      ) : (
         <span id={`${id}-hint`} className="field-hint">
-          {hint}
+          {hint ?? t('city.hint')}
         </span>
-      ) : null}
+      )}
     </div>
   );
 }

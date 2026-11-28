@@ -5,3 +5,4 @@ export * from './Participation.js';
 export * from './Preference.js';
 export * from './Review.js';
 export * from './User.js';
+export * from './CitySearch.js';

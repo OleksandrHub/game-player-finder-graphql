@@ -161,6 +161,19 @@ input SessionFilter {
   upcomingOnly: Boolean = true
 }
 
+type CitySuggestion {
+  name: String!
+  country: String
+  "Код країни ISO 3166-1 alpha-2"
+  countryCode: String
+}
+
+type Language {
+  "Код мови ISO 639-1"
+  code: String!
+  name: String!
+}
+
 type GamePopularity {
   game: Game!
   "Скільки користувачів поставили грі інтерес 4 або 5"
@@ -267,6 +280,12 @@ type Query {
   me: User
   user(id: ID!): User
   genres: [Genre!]!
+  "Підказки міст світу з OpenStreetMap; результати кешуються в MongoDB"
+  citySuggestions(query: String!, language: String): [CitySuggestion!]!
+  "Мови за стандартом ISO 639-1 з назвами мовою locale"
+  languages(locale: String): [Language!]!
+  "Міста, у яких є сесії"
+  sessionCities: [String!]!
   games(filter: GameFilter, first: Int = 20, after: String): GameConnection!
   game(id: ID!): Game
   sessions(filter: SessionFilter, first: Int = 20, after: String): GameSessionConnection!
