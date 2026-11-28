@@ -2,6 +2,7 @@ import type { Types } from 'mongoose';
 import { GameSessionModel, PreferenceModel, ReviewModel } from '../models/index.js';
 
 const TIME_ZONE = 'Europe/Kyiv';
+export const FAN_INTEREST = 4;
 
 export interface GamePopularityRow {
   gameId: string;
@@ -38,7 +39,14 @@ export async function popularGames(limit: number): Promise<GamePopularityRow[]> 
     fans: number;
     average: number;
   }>([
-    { $group: { _id: '$game', fans: { $sum: 1 }, average: { $avg: '$interestLevel' } } },
+    {
+      $group: {
+        _id: '$game',
+        fans: { $sum: { $cond: [{ $gte: ['$interestLevel', FAN_INTEREST] }, 1, 0] } },
+        average: { $avg: '$interestLevel' },
+      },
+    },
+    { $match: { fans: { $gt: 0 } } },
     { $sort: { fans: -1, average: -1, _id: 1 } },
     { $limit: limit },
   ]);

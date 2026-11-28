@@ -52,8 +52,8 @@ it('контрольний приклад: від реєстрації до ре
   expect(
     result.popularGames.map((item) => [item.game.title, item.fans, item.averageInterest]),
   ).toEqual([
-    ['Pandemic', 5, 4.2],
     ['Catan', 4, 4.75],
-    ['Dota 2', 4, 4.25],
+    ['Pandemic', 4, 4.2],
+    ['Ticket to Ride', 3, 4.33],
   ]);
 }, 60_000);

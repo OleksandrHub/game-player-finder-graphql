@@ -75,12 +75,10 @@ async function createDataset() {
 }
 
 describe('аналітичні агрегації', () => {
-  it('рахує популярність ігор', async () => {
-    const { g1, g2, g3 } = await createDataset();
+  it('рахує шанувальників гри лише з інтересом 4–5', async () => {
+    const { g1 } = await createDataset();
     expect(await popularGames(10)).toEqual([
-      { gameId: g1._id.toString(), fans: 3, averageInterest: 4 },
-      { gameId: g2._id.toString(), fans: 1, averageInterest: 3 },
-      { gameId: g3._id.toString(), fans: 1, averageInterest: 2 },
+      { gameId: g1._id.toString(), fans: 2, averageInterest: 4 },
     ]);
     expect(await popularGames(1)).toHaveLength(1);
   });
@@ -137,7 +135,7 @@ describe('GraphQL аналітика', () => {
       }`,
     );
     expect(result.errors).toBeUndefined();
-    expect(result.data!.popularGames[0]).toMatchObject({ fans: 3, game: { title: 'G1' } });
+    expect(result.data!.popularGames[0]).toMatchObject({ fans: 2, game: { title: 'G1' } });
     expect(result.data!.genrePopularity[0]).toMatchObject({ genre: { name: 'Жанр X' } });
     expect(result.data!.sessionsByWeekday).toHaveLength(7);
     expect(result.data!.topRatedGames).toEqual([

@@ -152,7 +152,7 @@ input SessionFilter {
 
 type GamePopularity {
   game: Game!
-  "Скільки користувачів позначили гру у вподобаннях"
+  "Скільки користувачів поставили грі інтерес 4 або 5"
   fans: Int!
   averageInterest: Float!
 }
@@ -258,7 +258,7 @@ type Query {
   similarPlayers(limit: Int = 5): [SimilarPlayer!]!
   "Майбутні сесії, що найкраще відповідають уподобанням поточного користувача"
   recommendedSessions(limit: Int = 5): [RecommendedSession!]!
-  "Ігри, які найчастіше потрапляють у вподобання"
+  "Ігри з найбільшою кількістю шанувальників (інтерес 4–5)"
   popularGames(limit: Int = 10): [GamePopularity!]!
   "Жанри за кількістю вподобань користувачів"
   genrePopularity: [GenrePopularity!]!
