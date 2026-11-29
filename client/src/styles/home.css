@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(280px, 1.3fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .home-wide {
@@ -15,7 +15,13 @@
   gap: 16px;
 }
 
+.home-side > :last-child {
+  flex: 1;
+}
+
 .graph-card {
+  display: flex;
+  flex-direction: column;
   padding: 0;
   overflow: hidden;
   backdrop-filter: none;
@@ -36,7 +42,8 @@
 
 .graph-stage {
   position: relative;
-  height: clamp(380px, 62vh, 600px);
+  flex: 1;
+  min-height: clamp(380px, 62vh, 600px);
 }
 
 .graph-canvas {

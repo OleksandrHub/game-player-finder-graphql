@@ -56,10 +56,11 @@ function ForMe() {
   const actions = useSessionActions();
   const { data, loading, error, refetch } = useQuery(HomeDocument);
   const webgl = useMemo(() => isWebGLAvailable(), []);
-  const { fx } = useTheme();
+  const { fx, quality } = useTheme();
   const [view, setViewState] = useState<View>(() => initialView(webgl));
   const [degraded, setDegraded] = useState(false);
-  const low = fx === 'low' || degraded;
+  const autoDegraded = quality === 'auto' && degraded;
+  const low = fx === 'low' || autoDegraded;
 
   const setView = (value: View) => {
     setViewState(value);
@@ -140,7 +141,7 @@ function ForMe() {
               <p className="profile-meta">
                 {view === 'graph' ? t('home.graphHint') : t('home.listHint')}
               </p>
-              {view === 'graph' && degraded && fx !== 'low' ? (
+              {view === 'graph' && autoDegraded && fx !== 'low' ? (
                 <p className="graph-notice">{t('home.degraded')}</p>
               ) : null}
             </div>
@@ -201,7 +202,9 @@ function ForMe() {
                   onHover={setHoveredId}
                   onSelect={setSelectedId}
                   low={low}
-                  onDegrade={() => setDegraded(true)}
+                  onDegrade={() => {
+                    if (quality === 'auto') setDegraded(true);
+                  }}
                 />
               </Suspense>
             ) : (

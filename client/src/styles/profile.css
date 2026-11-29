@@ -2,13 +2,17 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
-.profile-side {
+.profile-column {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.profile-column > :last-child {
+  flex: 1;
 }
 
 .profile-wide {

@@ -35,13 +35,15 @@ export function ProfilePage() {
   } else {
     content = (
       <div className="profile-grid">
-        <ProfileForm key={me.id} user={me} createdAt={me.createdAt} />
-        <div className="profile-side">
+        <div className="profile-column">
+          <ProfileForm key={me.id} user={me} createdAt={me.createdAt} />
+          <SecurityCard />
+        </div>
+        <div className="profile-column">
           <Card>
             <h2>{t('profile.appearanceTitle')}</h2>
             <AppearanceSettings />
           </Card>
-          <SecurityCard />
         </div>
         <div className="profile-wide">
           <PreferenceList items={me.preferences} />
