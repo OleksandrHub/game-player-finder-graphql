@@ -31,6 +31,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    allowedHosts: ['.app.github.dev'],
     proxy: {
       '/graphql': { target: 'http://localhost:4000', changeOrigin: true },
       '/covers': { target: 'http://localhost:4000', changeOrigin: true },
