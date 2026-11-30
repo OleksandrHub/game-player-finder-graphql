@@ -33,14 +33,13 @@ export interface RecommendedSessionRow {
 }
 
 export interface ControlExampleResult {
+  user: { nickname: string; city: string | null };
   similarPlayers: SimilarPlayerRow[];
   recommended: RecommendedSessionRow[];
   joined: { title: string; participantsCount: number; spotsLeft: number; joined: boolean };
   recommendedAfterJoin: RecommendedSessionRow[];
   popularGames: { fans: number; averageInterest: number; game: { title: string } }[];
 }
-
-type Log = (title: string, data: unknown) => void;
 
 async function call<T>(
   server: ApolloServer<Context>,
@@ -68,9 +67,10 @@ const RECOMMENDED = `query {
 
 export async function runControlExample(
   server: ApolloServer<Context>,
-  log: Log = () => {},
 ): Promise<ControlExampleResult> {
-  const registered = await call<{ register: { accessToken: string; user: object } }>(
+  const registered = await call<{
+    register: { accessToken: string; user: ControlExampleResult['user'] };
+  }>(
     server,
     `mutation ($input: RegisterInput!) {
       register(input: $input) { accessToken user { nickname city } }
@@ -78,7 +78,6 @@ export async function runControlExample(
     { input: CONTROL_USER },
   );
   const token = registered.register.accessToken;
-  log('1. Реєстрація нового користувача', registered.register.user);
 
   const catalog = await call<{ games: { edges: { node: { id: string; title: string } }[] } }>(
     server,
@@ -95,7 +94,6 @@ export async function runControlExample(
       token,
     );
   }
-  log('2. Вектор інтересів', Object.fromEntries(CONTROL_PREFERENCES));
 
   const similar = await call<{ similarPlayers: SimilarPlayerRow[] }>(
     server,
@@ -103,7 +101,6 @@ export async function runControlExample(
     undefined,
     token,
   );
-  log('3. Схожі гравці', similar.similarPlayers);
 
   const recommended = await call<{ recommendedSessions: RecommendedSessionRow[] }>(
     server,
@@ -111,7 +108,6 @@ export async function runControlExample(
     undefined,
     token,
   );
-  log('4. Рекомендовані сесії', recommended.recommendedSessions);
 
   const best = recommended.recommendedSessions[0]!;
   const joined = await call<{ joinSession: ControlExampleResult['joined'] }>(
@@ -122,7 +118,6 @@ export async function runControlExample(
     { id: best.session.id },
     token,
   );
-  log('5. Приєднання до найкращої сесії', joined.joinSession);
 
   const after = await call<{ recommendedSessions: RecommendedSessionRow[] }>(
     server,
@@ -130,19 +125,38 @@ export async function runControlExample(
     undefined,
     token,
   );
-  log('6. Рекомендації після приєднання', after.recommendedSessions);
 
   const analytics = await call<{ popularGames: ControlExampleResult['popularGames'] }>(
     server,
     `query { popularGames(limit: 3) { fans averageInterest game { title } } }`,
   );
-  log('7. Популярні ігри після нових вподобань', analytics.popularGames);
 
   return {
+    user: registered.register.user,
     similarPlayers: similar.similarPlayers,
     recommended: recommended.recommendedSessions,
     joined: joined.joinSession,
     recommendedAfterJoin: after.recommendedSessions,
     popularGames: analytics.popularGames,
   };
+}
+
+export function formatControlExample(result: ControlExampleResult): string[] {
+  const sessions = (rows: RecommendedSessionRow[]) =>
+    rows.map((row) => `   ${row.session.title} ${row.score}`);
+  return [
+    `1. Реєстрація: ${result.user.nickname}, ${result.user.city}`,
+    `2. Вектор інтересів: ${CONTROL_PREFERENCES.map(([title, level]) => `${title} ${level}`).join(', ')}`,
+    '3. Схожі гравці:',
+    ...result.similarPlayers.map((row) => `   ${row.user.nickname} ${row.score}`),
+    '4. Рекомендовані сесії:',
+    ...sessions(result.recommended),
+    `5. Приєднання: ${result.joined.title}, учасників ${result.joined.participantsCount}, вільних місць ${result.joined.spotsLeft}`,
+    '6. Рекомендації після приєднання:',
+    ...sessions(result.recommendedAfterJoin),
+    '7. Популярні ігри (шанувальники, середній інтерес):',
+    ...result.popularGames.map(
+      (row) => `   ${row.game.title} ${row.fans} (${row.averageInterest})`,
+    ),
+  ];
 }
